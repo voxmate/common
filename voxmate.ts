@@ -4,9 +4,7 @@ export enum Gesture {
     Left = 2,
     Right = 3,
 
-    Check = 4, //V-sign
-    Hat = 5, //Hat-sign
-
+    CircleCounterClockwise = 6,
     CircleClockwise = 7,
     DoubleTap = 8,
 
@@ -357,6 +355,8 @@ export interface IVision {
 
 export interface IVoxletManifest {
     ident: string;
+    name: string;
+    description: string;
     assets: string[];
     preload: boolean;
     requiredEngineVersion: number;
