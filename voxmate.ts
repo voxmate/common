@@ -282,8 +282,6 @@ export interface IVoxmateSettings {
     enableTalkBackCompatibilityMode: boolean;
     keyboard: VoxmateKeyboard,
     textToSpeechSettings: {
-
-        allowCloudVoices: boolean;
         defaultSpeed: number;
 
         [EN]: IVoiceSettingsSpecification;
