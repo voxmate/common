@@ -672,6 +672,164 @@ export interface IDriverStream<T> extends AsyncIterableIterator<T> {
 
 export type DriverMethod = (...params: any[]) => AsyncIterable<any> | Promise<any>;
 
+export type SecretTemplatePart =
+    | { type: "literal"; value: string }
+    | { type: "secret"; name: string };
+
+export interface ISecretRef {
+    readonly __voxmateSecretRef: true;
+    readonly name: string;
+}
+
+export interface ISecretTemplate {
+    readonly __voxmateSecretTemplate: true;
+    readonly parts: ReadonlyArray<SecretTemplatePart>;
+}
+
+export function secretRef(name: string): ISecretRef {
+    const trimmed = name.trim();
+    if (!trimmed) {
+        throw new Error("secretRef requires a non-empty secret name");
+    }
+    return { __voxmateSecretRef: true, name: trimmed };
+}
+
+export function isSecretTemplate(value: unknown): value is ISecretTemplate {
+    return (
+        typeof value === "object" &&
+        value !== null &&
+        (value as ISecretTemplate).__voxmateSecretTemplate === true &&
+        Array.isArray((value as ISecretTemplate).parts)
+    );
+}
+
+/**
+ * Constructs a SecretTemplate expanded exclusively at outbound engine boundaries
+ * (`voxmate.http.request` and `voxmate.browser.fill`). Supports both `${secretRef("name")}`
+ * interpolations and inline `{name}` placeholders (escape literal braces as `{{` and `}}`).
+ */
+export function secret(
+    strings: TemplateStringsArray,
+    ...values: Array<string | number | boolean | ISecretRef>
+): ISecretTemplate {
+    const parts: SecretTemplatePart[] = [];
+    const appendLiteral = (text: string) => {
+        if (!text) return;
+        const last = parts[parts.length - 1];
+        if (last && last.type === "literal") {
+            parts[parts.length - 1] = { type: "literal", value: last.value + text };
+        } else {
+            parts.push({ type: "literal", value: text });
+        }
+    };
+    const parseSegment = (segment: string) => {
+        let i = 0;
+        let literalStart = 0;
+        while (i < segment.length) {
+            const ch = segment[i];
+            if (ch === "{") {
+                if (segment[i + 1] === "{") {
+                    appendLiteral(segment.slice(literalStart, i) + "{");
+                    i += 2;
+                    literalStart = i;
+                    continue;
+                }
+                const close = segment.indexOf("}", i + 1);
+                if (close > i + 1) {
+                    appendLiteral(segment.slice(literalStart, i));
+                    const name = segment.slice(i + 1, close).trim();
+                    if (!name) {
+                        throw new Error("secret template placeholder cannot be empty");
+                    }
+                    parts.push({ type: "secret", name });
+                    i = close + 1;
+                    literalStart = i;
+                    continue;
+                }
+            } else if (ch === "}" && segment[i + 1] === "}") {
+                appendLiteral(segment.slice(literalStart, i) + "}");
+                i += 2;
+                literalStart = i;
+                continue;
+            }
+            i++;
+        }
+        appendLiteral(segment.slice(literalStart));
+    };
+
+    for (let i = 0; i < strings.length; i++) {
+        parseSegment(strings[i]);
+        if (i < values.length) {
+            const val = values[i];
+            if (typeof val === "object" && val !== null && (val as ISecretRef).__voxmateSecretRef === true) {
+                parts.push({ type: "secret", name: (val as ISecretRef).name });
+            } else {
+                appendLiteral(String(val));
+            }
+        }
+    }
+
+    return { __voxmateSecretTemplate: true, parts };
+}
+
+export interface IBrowserOpenOptions {
+    hidden?: boolean;
+    url?: string;
+}
+
+export interface IBrowserSnapshotElement {
+    ref: string;
+    role: string;
+    name: string;
+    tag: string;
+    type?: string;
+    value?: string;
+    href?: string;
+    disabled?: boolean;
+}
+
+export interface IBrowserDialogEvent {
+    type: "alert" | "confirm" | "prompt";
+    message: string;
+    defaultPrompt?: string;
+    url?: string;
+}
+
+export interface IBrowserPopupEvent {
+    url: string;
+    handledInPlace: boolean;
+}
+
+export interface IBrowserSnapshot {
+    url: string;
+    title: string;
+    text: string;
+    elements: IBrowserSnapshotElement[];
+    dialogs?: IBrowserDialogEvent[];
+    popups?: IBrowserPopupEvent[];
+    truncated?: boolean;
+}
+
+export interface IBrowserActionResult {
+    ok: boolean;
+    url?: string;
+    title?: string;
+    value?: unknown;
+    error?: string;
+    dialogs?: IBrowserDialogEvent[];
+    popups?: IBrowserPopupEvent[];
+}
+
+export interface IAgentScriptRunOptions {
+    scriptPath?: string;
+    chatId?: string;
+}
+
+export interface IAgentScriptRunResult {
+    exitCode: number;
+    error?: string;
+}
+
 export interface IVoxmateStatic {
 
     notifications: {
@@ -818,8 +976,25 @@ export interface IVoxmateStatic {
     };
 
     http: {
-        request(url: string, method: "GET" | "POST", payload: string | null, headers: { [key: string]: string }, sign?: boolean): IVoxmatePromise<IHttpResult>
+        request(url: string | ISecretTemplate, method: "GET" | "POST", payload: string | ISecretTemplate | null, headers: { [key: string]: string | ISecretTemplate }, sign?: boolean): IVoxmatePromise<IHttpResult>
         uploadResource(url: string, resourceId: ResourceId, headers: { [key: string]: string }): IVoxmatePromise<IHttpResult>
+    };
+
+    browser: {
+        open(options?: IBrowserOpenOptions): IVoxmatePromise<string>;
+        close(handleId: string): IVoxmatePromise<boolean>;
+        navigate(handleId: string, url: string): IVoxmatePromise<IBrowserActionResult>;
+        back(handleId: string): IVoxmatePromise<IBrowserActionResult>;
+        forward(handleId: string): IVoxmatePromise<IBrowserActionResult>;
+        snapshot(handleId: string): IVoxmatePromise<IBrowserSnapshot>;
+        click(handleId: string, selector: string): IVoxmatePromise<IBrowserActionResult>;
+        fill(handleId: string, selector: string, value: string | ISecretTemplate): IVoxmatePromise<IBrowserActionResult>;
+        select(handleId: string, selector: string, value: string): IVoxmatePromise<IBrowserActionResult>;
+        scroll(handleId: string, direction: "up" | "down" | "top" | "bottom", amount?: number): IVoxmatePromise<IBrowserActionResult>;
+        evalJs(handleId: string, script: string): IVoxmatePromise<IBrowserActionResult>;
+        show(handleId: string): IVoxmatePromise<boolean>;
+        hide(handleId: string): IVoxmatePromise<boolean>;
+        setPassThrough(handleId: string, enabled: boolean): IVoxmatePromise<boolean>;
     };
 
     location: {
@@ -955,6 +1130,8 @@ export interface IVoxmateStatic {
     agent: {
         buildVoxlet(spec: string): IVoxmatePromise<IAgentBuildResult>;
         chat(messages: IDriverChatMessage[], opts?: Record<string, unknown>): IDriverStream<string>;
+        callIntrinsic(name: string, args?: unknown[]): IVoxmatePromise<unknown>;
+        runScript(source: string, opts?: IAgentScriptRunOptions): IVoxmatePromise<IAgentScriptRunResult>;
     };
 
     drivers: {
