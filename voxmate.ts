@@ -633,12 +633,18 @@ export type ResourceId = string
 // "unavailable": the agent builder is not enabled on this engine — feature-detect on this value
 // rather than probing. "building": accepted, build in progress. "ready": built and deployed; `ident`
 // names the resulting voxlet. "failed": build failed; `error` carries the compile output.
-export type AgentBuildStatus = "unavailable" | "building" | "ready" | "failed";
+export type AgentBuildStatus = "unavailable" | "building" | "ready" | "failed" | "draft" | "error";
 
 export interface IAgentBuildResult {
     status: AgentBuildStatus;
     ident?: string;
+    voxletId?: string;
+    signature?: string;
+    reply?: string;
     error?: string;
+    detail?: string;
+    validation?: unknown;
+    build?: unknown;
 }
 
 // Drivers: user-supplied background voxlets providing a service-kind the engine routes to.
@@ -823,11 +829,14 @@ export interface IBrowserActionResult {
 export interface IAgentScriptRunOptions {
     scriptPath?: string;
     chatId?: string;
+    timeoutMs?: number;
 }
 
 export interface IAgentScriptRunResult {
     exitCode: number;
+    timedOut?: boolean;
     error?: string;
+    breadcrumbs?: Array<Record<string, unknown>>;
 }
 
 export interface IVoxmateStatic {
@@ -1128,7 +1137,7 @@ export interface IVoxmateStatic {
     };
 
     agent: {
-        buildVoxlet(spec: string): IVoxmatePromise<IAgentBuildResult>;
+        buildVoxlet(spec: string, voxletId?: string): IVoxmatePromise<IAgentBuildResult>;
         chat(messages: IDriverChatMessage[], opts?: Record<string, unknown>): IDriverStream<string>;
         callIntrinsic(name: string, args?: unknown[]): IVoxmatePromise<unknown>;
         runScript(source: string, opts?: IAgentScriptRunOptions): IVoxmatePromise<IAgentScriptRunResult>;
