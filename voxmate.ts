@@ -140,7 +140,52 @@ export interface ISpeechOptions {
     showText?: string;
     autoDetectLanguage?: boolean;
     languageContext?: string[];
+
+    /** Optional structured template values interpolated into `{key}` placeholders at runtime. */
+    data?: Record<string, unknown>;
+    /** Optional hierarchical utterance identifier (e.g., for locale-agnostic tests and telemetry). */
+    sayId?: string;
 }
+
+type StripEscapedBraces<S extends string> =
+    S extends `${infer Before}{{${infer After}`
+        ? `${Before}${StripEscapedBraces<After>}`
+        : S extends `${infer Before}}}${infer After}`
+            ? `${Before}${StripEscapedBraces<After>}`
+            : S;
+
+type ExtractRawPlaceholders<S extends string> =
+    S extends `${string}{${infer Key}}${infer Rest}`
+        ? (Key extends "" ? never : Key) | ExtractRawPlaceholders<Rest>
+        : never;
+
+/**
+ * Extracts `{placeholder}` key names from a string literal template, ignoring escaped `{{` and `}}`.
+ * Evaluates to `never` for non-literal `string` or non-string types (such as `IPrompt`).
+ */
+export type ExtractPlaceholders<T> =
+    T extends string
+        ? string extends T
+            ? never
+            : ExtractRawPlaceholders<StripEscapedBraces<T>>
+        : never;
+
+/**
+ * Required `data` object shape when `data` is supplied for template `T`.
+ */
+export type SpeechDataFor<T> =
+    [ExtractPlaceholders<T>] extends [never]
+        ? Record<string, unknown>
+        : Record<ExtractPlaceholders<T>, unknown> & Record<string, unknown>;
+
+/**
+ * Speech options contract enforcing at compile time that any `{key}` placeholders in a string
+ * literal template `T` are present in `options.data` whenever `data` is provided.
+ */
+export type SpeechOptionsFor<T, Base extends ISpeechOptions = ISpeechOptions> =
+    [ExtractPlaceholders<T>] extends [never]
+        ? Base
+        : Omit<Base, "data"> & { data?: SpeechDataFor<T> };
 
 export interface ITranscript {
     transcript: string;
@@ -712,9 +757,9 @@ export interface IVoxmateStatic {
     };
 
     audio: {
-        say(text: string | IPrompt, options?: ISpeechOptions): IVoxmatePromise<IAudioResult>;
+        say<T extends string | IPrompt>(text: T, options?: SpeechOptionsFor<T>): IVoxmatePromise<IAudioResult>;
 
-        preload(text: string | IPrompt, options?: ISpeechOptions): IVoxmatePromise<void>;
+        preload<T extends string | IPrompt>(text: T, options?: SpeechOptionsFor<T>): IVoxmatePromise<void>;
 
         sound(sound: Sound): void;
 
