@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { isSecretTemplate, secret, secretRef } from "../voxmate";
+import { isSecretTemplate, oauthRef, secret, secretRef } from "../voxmate";
 
 describe("secret template helper", () => {
     test("parses inline {secret-name} placeholders and escaped braces", () => {
@@ -31,5 +31,16 @@ describe("secret template helper", () => {
         expect(isSecretTemplate("plain")).toBe(false);
         expect(isSecretTemplate({ parts: [] })).toBe(false);
         expect(isSecretTemplate(null)).toBe(false);
+    });
+
+    test("oauthRef builds normalized oauth:<provider> references and rejects invalid ids", () => {
+        const tpl = secret`Bearer ${oauthRef("Spotify")}`;
+        expect(tpl.parts).toEqual([
+            { type: "literal", value: "Bearer " },
+            { type: "secret", name: "oauth:spotify" },
+        ]);
+        expect(() => oauthRef("")).toThrow();
+        expect(() => oauthRef("bad:provider")).toThrow();
+        expect(() => oauthRef("../evil")).toThrow();
     });
 });

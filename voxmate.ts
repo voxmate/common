@@ -700,6 +700,42 @@ export function secretRef(name: string): ISecretRef {
     return { __voxmateSecretRef: true, name: trimmed };
 }
 
+const OAUTH_PROVIDER_ID_RE = /^[a-z0-9][a-z0-9-]{0,31}$/;
+
+/**
+ * Constructs an OAuth secret reference (`oauth:<provider>`) for use inside `secret\`Bearer ${oauthRef("spotify")}\``
+ * in `voxmate.http.request`. Expanded exclusively on-device against the provider's allowed API hosts.
+ */
+export function oauthRef(provider: string): ISecretRef {
+    const normalized = provider.trim().toLowerCase();
+    if (!OAUTH_PROVIDER_ID_RE.test(normalized)) {
+        throw new Error(`oauthRef requires a valid provider id (got '${provider}')`);
+    }
+    return secretRef(`oauth:${normalized}`);
+}
+
+export type StandardHttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
+export type HttpMethod = StandardHttpMethod | (string & {});
+
+export interface IHttpRequestOptions {
+    followRedirects?: boolean;
+    timeoutMs?: number;
+}
+
+export interface IOAuthConnectionStatus {
+    provider: string;
+    connected: boolean;
+    scopes?: string[];
+    accountLabel?: string | null;
+    expiresAt?: number | null;
+    configured?: boolean;
+    isCustomApp?: boolean;
+}
+
+export interface IOAuthConnectOptions {
+    scopes?: string[];
+}
+
 export function isSecretTemplate(value: unknown): value is ISecretTemplate {
     return (
         typeof value === "object" &&
@@ -781,6 +817,41 @@ export function secret(
 export interface IBrowserOpenOptions {
     hidden?: boolean;
     url?: string;
+    desktop?: boolean;
+    userAgent?: string;
+}
+
+export interface IBrowserWaitForOptions {
+    selector?: string;
+    text?: string;
+    urlContains?: string;
+    timeoutMs?: number;
+}
+
+export interface IBrowserScrollState {
+    x: number;
+    y: number;
+    maxX: number;
+    maxY: number;
+    viewportWidth: number;
+    viewportHeight: number;
+}
+
+export interface IBrowserSnapshotLandmark {
+    role: string;
+    tag: string;
+    label?: string;
+}
+
+export interface IBrowserSnapshotHeading {
+    level: number;
+    text: string;
+}
+
+export interface IBrowserSnapshotOption {
+    value: string;
+    label: string;
+    selected?: boolean;
 }
 
 export interface IBrowserSnapshotElement {
@@ -792,6 +863,12 @@ export interface IBrowserSnapshotElement {
     value?: string;
     href?: string;
     disabled?: boolean;
+    selector?: string;
+    placeholder?: string;
+    checked?: boolean;
+    required?: boolean;
+    inViewport?: boolean;
+    options?: IBrowserSnapshotOption[];
 }
 
 export interface IBrowserDialogEvent {
@@ -814,6 +891,11 @@ export interface IBrowserSnapshot {
     dialogs?: IBrowserDialogEvent[];
     popups?: IBrowserPopupEvent[];
     truncated?: boolean;
+    readyState?: string;
+    focusedRef?: string | null;
+    scroll?: IBrowserScrollState;
+    landmarks?: IBrowserSnapshotLandmark[];
+    headings?: IBrowserSnapshotHeading[];
 }
 
 export interface IBrowserActionResult {
@@ -985,8 +1067,15 @@ export interface IVoxmateStatic {
     };
 
     http: {
-        request(url: string | ISecretTemplate, method: "GET" | "POST", payload: string | ISecretTemplate | null, headers: { [key: string]: string | ISecretTemplate }, sign?: boolean): IVoxmatePromise<IHttpResult>
+        request(url: string | ISecretTemplate, method: HttpMethod, payload: string | ISecretTemplate | null, headers: { [key: string]: string | ISecretTemplate }, options?: IHttpRequestOptions | boolean): IVoxmatePromise<IHttpResult>
         uploadResource(url: string, resourceId: ResourceId, headers: { [key: string]: string }): IVoxmatePromise<IHttpResult>
+    };
+
+    oauth: {
+        connect(provider: string, options?: IOAuthConnectOptions): IVoxmatePromise<IOAuthConnectionStatus>;
+        status(provider: string): IVoxmatePromise<IOAuthConnectionStatus>;
+        listConnections(): IVoxmatePromise<IOAuthConnectionStatus[]>;
+        disconnect(provider: string): IVoxmatePromise<boolean>;
     };
 
     browser: {
@@ -999,7 +1088,9 @@ export interface IVoxmateStatic {
         click(handleId: string, selector: string): IVoxmatePromise<IBrowserActionResult>;
         fill(handleId: string, selector: string, value: string | ISecretTemplate): IVoxmatePromise<IBrowserActionResult>;
         select(handleId: string, selector: string, value: string): IVoxmatePromise<IBrowserActionResult>;
-        scroll(handleId: string, direction: "up" | "down" | "top" | "bottom", amount?: number): IVoxmatePromise<IBrowserActionResult>;
+        scroll(handleId: string, direction: "up" | "down" | "left" | "right" | "top" | "bottom", amount?: number, selector?: string): IVoxmatePromise<IBrowserActionResult>;
+        pressKey(handleId: string, key: string, selector?: string): IVoxmatePromise<IBrowserActionResult>;
+        waitFor(handleId: string, options: IBrowserWaitForOptions): IVoxmatePromise<IBrowserActionResult>;
         evalJs(handleId: string, script: string): IVoxmatePromise<IBrowserActionResult>;
         show(handleId: string): IVoxmatePromise<boolean>;
         hide(handleId: string): IVoxmatePromise<boolean>;
