@@ -503,6 +503,7 @@ export interface IVoxletManifest {
     permissions: {
         required: string[];
         optional: string[];
+        onDemand: string[];
     };
 }
 
@@ -1162,6 +1163,10 @@ export interface IVoxmateStatic {
 
     permissions: {
         queryGrants(): Partial<Record<VoxletPermission, boolean>>;
+
+        // Asks the user, and resolves to their answer. It asks at most once each time the voxlet is opened, and only for
+        // permissions that voxlet.json declares.
+        request(permission: VoxletPermission): IVoxmatePromise<boolean>;
     };
 
     vision: {
