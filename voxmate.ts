@@ -133,10 +133,16 @@ export interface IHttpResult extends IResource {
     time: number; // Time in milliseconds for the request
 }
 
+export type CastVoice =
+    "cast:everyday_info" | "cast:everyday_content" |
+    "cast:woman_warm" | "cast:man_gruff" | "cast:woman_sharp" | "cast:man_gentle" | "cast:elder_raspy" | "cast:narrator";
+
 export interface ISpeechOptions {
     actor?: Actor;
     language?: string;
     voiceId?: string;
+    voice?: CastVoice;
+    expressive?: boolean;
     speed?: number;
 
     // If channel is provided, the speech goes to background, and is interrupted only by speaking on same channel
@@ -153,6 +159,15 @@ export interface ISpeechOptions {
     /** Optional hierarchical utterance identifier (e.g., for locale-agnostic tests and telemetry). */
     sayId?: string;
 }
+
+export interface ISynthesizeOptions {
+    voice?: CastVoice;
+    expressive?: boolean;
+    cacheScope?: "shared";
+    deviceFallback?: boolean;
+}
+
+export type SynthesizeRefusal = "limit" | "credits" | "offline" | "signed-out" | "unavailable";
 
 type StripEscapedBraces<S extends string> =
     S extends `${infer Before}{{${infer After}`
@@ -662,7 +677,7 @@ export type VoxmatePermission = keyof VoxmatePermissionManifest | "*"
 
 export type VoxletPermission =
     "microphone" | "camera" | "location" | "network" | "unrestricted-network" | "notifications" |
-    "clipboard" | "apps" | "storage" | "ai" | "calls" | "contacts";
+    "clipboard" | "apps" | "storage" | "ai" | "voice-actor" | "calls" | "contacts";
 
 export type VoxmateTextEntity =
     { start: number, end: number } &
@@ -1218,6 +1233,8 @@ export interface IVoxmateStatic {
         say<T extends string | IPrompt>(text: T, options?: SpeechOptionsFor<T>): IVoxmatePromise<IAudioResult>;
 
         preload<T extends string | IPrompt>(text: T, options?: SpeechOptionsFor<T>): IVoxmatePromise<void>;
+
+        synthesize(text: string, options?: ISynthesizeOptions): IVoxmatePromise<IWorldClip>;
 
         sound(sound: Sound): void;
 
