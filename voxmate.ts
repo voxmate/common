@@ -172,6 +172,9 @@ export interface ISynthesizeOptions {
     expressive?: boolean;
     cacheScope?: "shared";
     deviceFallback?: boolean;
+
+    /** Keeps private text on the phone, as for `say()`. Not together with `cacheScope: "shared"`. */
+    sensitive?: boolean;
 }
 
 export type SynthesizeRefusal = "limit" | "credits" | "offline" | "signed-out" | "unavailable";
