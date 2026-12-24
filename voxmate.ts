@@ -240,6 +240,77 @@ export interface IHeadingReading {
     speed: number;    // ground speed in m/s backing the heading estimate
 }
 
+// voxmate.world is flat and seen from above. x grows to the east and y to the north, both in meters.
+// Headings are degrees clockwise from north. Times are milliseconds of scene time.
+
+export interface IWorldPoint {
+    x: number;
+    y: number;
+}
+
+export type WorldMaterial = "curtain" | "glass" | "wood" | "brick" | "concrete";
+
+export interface IWorldClip {
+    clipId: number;
+    durationMs: number;
+}
+
+export interface IWorldObject extends IWorldPoint {
+    id: string;
+    facing: number;
+    moving: boolean;
+    paused: boolean;
+}
+
+export interface IWorldObjectOptions {
+    x?: number;       // default is 0
+    y?: number;       // default is 0
+    facing?: number;  // default is 0
+    radius?: number;  // meters, default is 0.3
+    solid?: boolean;  // whether walls stop it, default is true
+}
+
+// Give either a speed or a duration.
+export type WorldMoveOptions = {
+    keepFacing?: boolean; // the object turns to face where it is going, unless this is true
+} & ({ speed: number /* meters per second */ } | { durationMs: number })
+
+export interface IWorldWalkOptions {
+    heading: number;
+    speed: number;        // meters per second
+    keepFacing?: boolean; // the object turns to face the heading, unless this is true
+}
+
+export interface IWorldMoveResult {
+    reason: "arrived" | "blocked" | "stopped";
+    wall?: string; // the wall in the way, when blocked
+}
+
+export interface IWorldSourceOptions {
+    object?: string;        // the sound follows this object, and x and y are meters to its right and ahead of it
+    x?: number;             // default is 0
+    y?: number;             // default is 0
+    loop?: boolean;
+    volume?: number;        // 0..1, default is 1
+    refDistance?: number;   // full volume up to this many meters, default is 1
+    maxDistance?: number;   // silent from here on, default is no limit
+    startOffsetMs?: number; // where in the clip to start
+}
+
+export interface IWorldSourceResult {
+    finished: boolean; // false when it was stopped or removed first
+}
+
+export interface IWorldHearing {
+    distance: number; // meters
+    bearing: number;  // where the sound is from the listener, as a heading
+    loudness: number; // 0..1, from distance and the walls in between. Volume, ducking and facing do not change it
+}
+
+export type WorldEvent =
+    | { type: "bump", object: string, wall: string, x: number, y: number }
+    | { type: "enter" | "leave", object: string, area: string } // an area or a room zone
+
 export interface IUserProfile {
     userId: string;
 }
@@ -1106,6 +1177,56 @@ export interface IVoxmateStatic {
     compass: {
         watch(handler: (reading: ICompassReading) => void): DeregisterFunction
         watchHeading(handler: (reading: IHeadingReading) => void): DeregisterFunction
+    };
+
+    // A place with walls, people and sounds. The engine moves everything, muffles what is behind a wall,
+    // and pauses it all while the voxlet is suspended.
+    world: {
+        setListener(x: number, y: number, heading?: number): void;
+        attachListener(objectId: string): void; // hear from this object, facing the way it faces
+
+        // Adding a wall, room zone or area again under the same id replaces it.
+        addWall(id: string, x1: number, y1: number, x2: number, y2: number, material: WorldMaterial, options?: { solid?: boolean }): void;
+        updateWall(id: string, material: WorldMaterial): void;
+        setWallEnabled(id: string, enabled: boolean): void; // a door is a wall that is disabled while open
+        removeWall(id: string): boolean;
+
+        setRoomZone(id: string, x1: number, y1: number, x2: number, y2: number, options?: { ceilingHeight?: number }): void;
+        removeRoomZone(id: string): boolean;
+        setArea(id: string, corners: IWorldPoint[]): void;
+        removeArea(id: string): boolean;
+
+        clearScene(): void; // removes everything but the clips
+        getSceneTime(): number;
+
+        createObject(id: string, options?: IWorldObjectOptions): void;
+        setObject(id: string, to: { x?: number, y?: number, facing?: number }): void; // at once
+        moveObject(id: string, path: IWorldPoint[], options: WorldMoveOptions): IVoxmatePromise<IWorldMoveResult>; // stops at walls
+        walkObject(id: string, options: IWorldWalkOptions): IVoxmatePromise<IWorldMoveResult>; // slides along walls
+        stopObject(id: string): void;
+        pauseObject(id: string): void; // holds its movement and its sounds
+        resumeObject(id: string): void;
+        removeObject(id: string): boolean; // and its sounds
+        getObjects(): IWorldObject[];
+
+        // Loads one of the voxlet's own assets, such as "~door.ogg". Ogg Vorbis, MP3 and WAV work.
+        // All loaded clips together can take up 64 MB, about 11 minutes.
+        loadClip(asset: string): IVoxmatePromise<IWorldClip>;
+        unloadClip(clipId: number): boolean;
+
+        createSource(id: string, clipId: number, options?: IWorldSourceOptions): void;
+        playSource(id: string): IVoxmatePromise<IWorldSourceResult>; // from the start, or on from a pause
+        pauseSource(id: string): void;
+        stopSource(id: string): void;
+        setSourcePosition(id: string, x: number, y: number): void;
+        setSourceVolume(id: string, volume: number): void;
+        getSourceTime(id: string): number; // where in the clip it is
+        disposeSource(id: string): boolean;
+        querySource(id: string): IWorldHearing;
+
+        setSceneDucking(gain: number): void; // 0..1 for everything, for example 0.25 while speaking
+
+        watch(handler: (event: WorldEvent) => void): DeregisterFunction;
     };
 
     filestore: {
