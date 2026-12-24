@@ -57,13 +57,6 @@ export function zoning<TContext = any>(): Zones<TContext> {
         override catch(onRejected: any) {
             return super.catch(zonify(onRejected, this[field]));
         }
-
-        // @ts-ignore
-        override finally(any): any {
-            if (this.hasOwnProperty("finally"))
-                return this["finally"](zonify(any, this[field]));
-            return undefined;
-        }
     }
 
     class Zoning implements Zones<TContext> {
