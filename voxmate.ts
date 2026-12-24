@@ -158,6 +158,13 @@ export interface ISpeechOptions {
     data?: Record<string, unknown>;
     /** Optional hierarchical utterance identifier (e.g., for locale-agnostic tests and telemetry). */
     sayId?: string;
+
+    /**
+     * Keeps private text on the phone: only a voice that works offline reads it, and crash reports and logs leave it
+     * out. The voice can differ from the usual one. Set it for anything that tells who the user knows, where they are,
+     * or what they wrote or scanned, such as names from their contacts, phone numbers, notes and login codes.
+     */
+    sensitive?: boolean;
 }
 
 export interface ISynthesizeOptions {
