@@ -1495,6 +1495,16 @@ export interface IVoxmateStatic {
         account: {
             needsSignIn(): boolean
             signIn(): IVoxmatePromise<boolean>
+            /**
+             * Deletes the account of whoever is signed in on this phone. Only the main menu may call it.
+             * Rejects with "no connection", "signed out" or "try again later"; nothing has changed then.
+             */
+            delete(): IVoxmatePromise<void>
+            /**
+             * Clears the phone and restarts Voxmate, so on a phone this never returns. Only the main menu
+             * may call it, and only after delete(). If nobody does, the phone clears by itself a minute later.
+             */
+            clearPhone(): IVoxmatePromise<void>
         }
 
         grants: {
