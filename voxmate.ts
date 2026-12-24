@@ -829,6 +829,7 @@ export type HttpMethod = StandardHttpMethod | (string & {});
 export interface IHttpRequestOptions {
     followRedirects?: boolean;
     timeoutMs?: number;
+    safeToRepeat?: boolean;
 }
 
 export interface IOAuthConnectionStatus {
