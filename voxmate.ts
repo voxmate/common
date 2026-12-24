@@ -1463,6 +1463,11 @@ export interface IVoxmateStatic {
             getAuthToken(): IVoxmatePromise<IPortalToken>
         }
 
+        account: {
+            needsSignIn(): boolean
+            signIn(): IVoxmatePromise<boolean>
+        }
+
         grants: {
             recordGrant(ident: string, permission: VoxletPermission, granted: boolean): IVoxmatePromise<boolean>;
         }
