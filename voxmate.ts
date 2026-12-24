@@ -724,6 +724,11 @@ export type BlockInfo = { blocked: false } | { blocked: true, message: string, l
 export type RecordingId = string;
 export type ResourceId = string
 
+export type AssetStatus = "pending" | "downloading" | "ready" | "error"
+
+// Why one of the voxlet's own files can't be used. Calls that play files reject with these too.
+export type AssetFailure = "unknown-asset" | "offline" | "unavailable"
+
 // "unavailable": the agent builder is not enabled on this engine — feature-detect on this value
 // rather than probing. "building": accepted, build in progress. "ready": built and deployed; `ident`
 // names the resulting voxlet. "failed": build failed; `error` carries the compile output.
@@ -1399,6 +1404,20 @@ export interface IVoxmateStatic {
         setSceneDucking(gain: number): void; // 0..1 for everything, for example 0.25 while speaking
 
         watch(handler: (event: WorldEvent) => void): DeregisterFunction;
+    };
+
+    // The voxlet's own files, by the name they have under assets/ or in assets.lock.json.
+    // They download when they are first needed. Playing "~door.ogg" also downloads it first.
+    assets: {
+        // Downloads files ahead of time: silently, in this order, and only while off mobile data.
+        // * matches any run of characters, "/" too. Resolves at once, not when the files are there.
+        prefetch(patterns: string[]): IVoxmatePromise<void>;
+
+        status(name: string): AssetStatus;
+
+        // Waits until the file is on the phone, on any network. Rejects with an AssetFailure.
+        // The person hears a loading sound while waiting, unless loadingSound is false.
+        ensure(name: string, options?: { loadingSound?: boolean }): IVoxmatePromise<void>;
     };
 
     filestore: {
