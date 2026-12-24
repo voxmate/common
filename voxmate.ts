@@ -60,11 +60,18 @@ export enum Sound {
     Error = -1
 }
 
-export enum HapticSignal {
-    // noinspection JSUnusedGlobalSymbols
-    Tick = 0,
-    NothingHere = 1
-}
+export const HapticSignal = {
+    Tick: "tick",                    // a very short, light tap
+    NothingThere: "nothing_there",   // a faint tap
+    HoverEnter: "hover_enter",       // a soft tap
+    WallBump: "wall_bump",           // two firm knocks
+    DoorThreshold: "door_threshold", // a light tap, a gap, a stronger tap
+    Footstep: "footstep",            // a dull thud
+    Pulse: "pulse",                  // a long swell that fades
+    Activate: "activate"             // a strong click
+} as const;
+
+export type HapticSignal = typeof HapticSignal[keyof typeof HapticSignal];
 
 export enum Actor {
     Informational = 0,
@@ -992,6 +999,137 @@ export interface IAgentScriptRunResult {
     breadcrumbs?: Array<Record<string, unknown>>;
 }
 
+// Touch maps. One finger explores: the host speaks the label of each region it enters.
+// Activating a region takes a double-tap, or just lifting the finger off a "lift" region.
+
+export type PlaneActivation = "doubleTap" | "lift";
+
+export interface IPlaneRegion {
+    id: string;
+
+    // In viewport units. Where regions overlap, the last one in the list is on top.
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+
+    label?: string;
+    haptic?: HapticSignal; // felt when a finger enters, HoverEnter by default
+    activation?: PlaneActivation;
+    component?: { text?: string, [key: string]: unknown }; // drawn for people who can see the screen
+
+    on?: {
+        ACTIVATE?: (event: IPlaneActivateEvent) => void;
+        DOUBLE_TAP?: (event: IPlaneActivateEvent) => void;
+        LIFT?: (event: IPlaneActivateEvent) => void;
+        HOVER?: (event: IPlaneHoverEvent) => void;
+    };
+}
+
+export type Plane = {
+    title?: string; // spoken when the map opens, and again when the voxlet comes back to the front
+    regions: IPlaneRegion[];
+    defaultActivation?: PlaneActivation; // "doubleTap" by default
+    claimTwoFingerSwipe?: boolean; // without it, two-finger swipes arrive as normal gestures
+    push?: boolean; // opens on top of the current map instead of replacing it
+} & (
+    // The size of the map in units of your choice, stretched to fill the screen.
+    { viewport: { width: number, height: number }, webViewHandleId?: undefined } |
+    // Or lies over a web page, in the coordinates that its "bind" events report.
+    { webViewHandleId: string, viewport?: undefined }
+    );
+
+export interface IPlaneHoverEvent {
+    type: "hover";
+    layerId: string;
+    regionId: string | null; // null once the finger has moved out into empty space
+    label: string | null;
+    x: number;
+    y: number;
+}
+
+export interface IPlaneActivateEvent {
+    type: "activate";
+    layerId: string;
+    regionId: string;
+    mode: PlaneActivation;
+    x: number;
+    y: number;
+}
+
+export interface IPlaneTwoFingerSwipeEvent {
+    type: "twoFingerSwipe";
+    layerId: string;
+    gesture: "DoubleUp" | "DoubleDown" | "DoubleLeft" | "DoubleRight";
+}
+
+export type PlaneEvent = IPlaneHoverEvent | IPlaneActivateEvent | IPlaneTwoFingerSwipeEvent;
+
+// "~page.html" is one of the voxlet's own assets: a single HTML file of at most 1 MiB with its
+// styles, scripts and images inside it.
+export type WebViewSource = string | { html: string } | { url: string } | { asset: string };
+
+export interface IWebViewLayout {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+
+export interface IWebViewLoadEvent {
+    type: "load";
+    handleId: string;
+    url: string;
+}
+
+// After "blocked" the page stays open. After any other reason it is closed.
+export type WebViewErrorReason = "unknown-asset" | "offline" | "unavailable" | "too-large" | "page-lost" | "blocked";
+
+export interface IWebViewErrorEvent {
+    type: "error";
+    handleId: string;
+    reason: WebViewErrorReason;
+}
+
+// An element that matches one of the selectors has appeared, moved or changed.
+export interface IWebViewBindEvent {
+    type: "bind";
+    handleId: string;
+    id: string;
+    selector: string;
+    layout: IWebViewLayout;
+    label: string;
+    pathToElement: string; // for dispatchWebViewAction
+    innerHTML: string;
+}
+
+export interface IWebViewUnbindEvent {
+    type: "unbind";
+    handleId: string;
+    id: string;
+}
+
+export interface IWebViewMessageEvent {
+    type: "message";
+    handleId: string;
+    payload: string;
+}
+
+export type WebViewBindHandler = (id: string, layout: IWebViewLayout, pathToElement: string, innerHTML: string, label: string) => void;
+
+export interface IWebViewOptions {
+    bindSelectors?: string[]; // the keys of on.bind are added to these
+    throttleMs?: number;
+
+    on?: {
+        load?: (event: IWebViewLoadEvent) => void;
+        error?: (event: IWebViewErrorEvent) => void;
+        bind?: { [selector: string]: WebViewBindHandler } | ((event: IWebViewBindEvent) => void);
+        unbind?: (event: IWebViewUnbindEvent) => void;
+        message?: (event: IWebViewMessageEvent) => void;
+    };
+}
+
 export interface IVoxmateStatic {
 
     notifications: {
@@ -1135,6 +1273,18 @@ export interface IVoxmateStatic {
         ground(scopeId: string): IVoxmatePromise<boolean>;
 
         clearAll(): void;
+    };
+
+    ui: {
+        // Opens a touch map and returns its layer id. Replaces the map that the same scope has open.
+        showPlane(plane: Plane, onEvent?: (event: PlaneEvent) => void): string;
+        clearPlane(layerId?: string): boolean; // the topmost map by default
+
+        // Shows a page for people who can see the screen, and returns its handle at once.
+        // To make it touchable, open a map over it with webViewHandleId.
+        showWebView(source: WebViewSource, options?: IWebViewOptions): string;
+        closeWebView(handleId?: string): boolean; // all of the voxlet's pages by default
+        dispatchWebViewAction(handleId: string, pathToElement: string): boolean; // clicks an element
     };
 
     http: {
