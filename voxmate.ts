@@ -596,6 +596,16 @@ export type SocketId = string;
 
 export type SocketEventHandler = (info: ISocketInfo, event: ISocketEvent) => void;
 
+export interface ISocketBeat {
+    text: string;
+    reply: string;
+    everyMs: number;
+}
+
+export interface ISocketOptions {
+    beat?: ISocketBeat;
+}
+
 export interface IYouTubePlaybackResult {
     error: boolean;
     position: number;
@@ -1571,7 +1581,7 @@ export interface IVoxmateStatic {
     };
 
     sockets: {
-        openSocket(url: string, protocols: string[], headers: { [head: string]: string }, handler: SocketEventHandler): SocketId
+        openSocket(url: string, protocols: string[], headers: { [head: string]: string }, handler: SocketEventHandler, options?: ISocketOptions): SocketId
         sendData(socketId: SocketId, data: string | ArrayBuffer): void;
         listSockets(): SocketId[];
         closeSocket(socketId: SocketId, code?: number): void;
