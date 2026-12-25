@@ -110,5 +110,5 @@ export class ControllablePromise<T = any> implements Promise<T> {
 }
 
 export function currentTimeMillis() {
-    return new Date().getTime();
+    return Date.now();
 }
