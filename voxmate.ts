@@ -660,7 +660,7 @@ export type VoxmateEvent = {
     settings: IVoxmateSettings
 }
 
-export type VoxmateFeature = "beta" | "beta-update-1" | "beta-update-2" | "beta-update-6" | "beta-update-7" | "asks-before-acting";
+export type VoxmateFeature = "beta-update-6" | "beta-update-7";
 
 export type EnvironmentInfo = {
     readonly isDevelopment: boolean;
