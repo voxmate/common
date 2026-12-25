@@ -710,24 +710,49 @@ export type TokenizedText = {
     entities: VoxmateTextEntity[];
 }
 
-export type SkuOffer = {
-    sku: string;
+export type PlanPeriod = "month" | "year";
+
+export interface INamedPlan {
+    plan: string;
     name: string;
-    period: string;
-    promo: string;
-    assistiveText: string;
-}
-export type SubscriptionOffer = {
-    offer: string;
-    promo: string;
-    skus: SkuOffer[];
+    period: PlanPeriod;
 }
 
-export enum SubscriptionStatus {
-    Unknown = 0,
-    Unsubscribed = 1,
-    Subscribed = 2
+export interface IPlanPaidFor extends INamedPlan {
+    storeName: string;
+    isInThisStore: boolean;
+    state: "active" | "payment_failed" | "on_hold";
+    renews: boolean;
+    endsAt: number;
+    next: INamedPlan | null;
 }
+
+export type PlanDecision =
+    { answer: "buy" } |
+    { answer: "change", begins: "now" | "when_paid_time_ends" } |
+    { answer: "refused", reason: "has_this_plan" | "change_is_waiting" | "payment_failed" | "plan_in_other_store" | "pays_for_two_plans" };
+
+export interface IPlanForSale extends INamedPlan {
+    productId: string;
+    creditsPerMonth: number;
+    price: string | null;
+    pricePerMonth: string | null;
+    decision: PlanDecision;
+}
+
+export interface IPlans {
+    storeName: string;
+    isStoreAccountTaken: boolean;
+    has: { name: string, isGift: boolean, endsAt: number | null, creditsPerMonth: number };
+    creditsLeft: number;
+    takenBack: { at: number, credits: number, words: string } | null;
+    paysFor: IPlanPaidFor[];
+    forSale: IPlanForSale[];
+}
+
+export type PlanEnding =
+    "bought" | "begins later" | "cancelled" | "waiting for payment" | "declined" | "not confirmed" |
+    "other account" | "other store account" | "plan has changed" | "no connection" | "store unavailable";
 
 export type QRCode = { data: string } & (
     { type: "phone", phone: string } |
@@ -736,8 +761,6 @@ export type QRCode = { data: string } & (
     { type: "link", link: { title: string, url: string } } |
     { type: "unknown" }
     );
-
-export type BlockInfo = { blocked: false } | { blocked: true, message: string, lifts: number }
 
 export type RecordingId = string;
 export type ResourceId = string
@@ -1486,12 +1509,10 @@ export interface IVoxmateStatic {
 
         loadFromClipboard(): IVoxmatePromise<IClipboard>;
 
-        subscriptions: {
-            getBlockInfo(): BlockInfo;
-            getSubscriptionStatus(): SubscriptionStatus;
-            getSubscriptionOffer(): IVoxmatePromise<SubscriptionOffer>;
-            subscribe(sku: string): IVoxmatePromise<Boolean>;
-            manage(): IVoxmatePromise<Boolean>
+        plans: {
+            list(): IVoxmatePromise<IPlans>
+            buy(productId: string): IVoxmatePromise<PlanEnding>
+            manage(productId?: string): IVoxmatePromise<void>
         }
 
         billboard: {
@@ -1511,7 +1532,7 @@ export interface IVoxmateStatic {
              * Rejects with "no connection", "signed out" or "try again later" when nothing was deleted, and with
              * "no clear answer" when the account may be gone. If it is, the phone finds out and clears itself.
              */
-            delete(): IVoxmatePromise<void>
+            delete(): IVoxmatePromise<{ areRenewalsStopped: boolean }>
             /**
              * Erases Voxmate's own data from the phone and restarts it, so on a phone this never returns. Only the main menu
              * may call it, and only after delete(). If nobody does, the phone clears by itself a minute later.
