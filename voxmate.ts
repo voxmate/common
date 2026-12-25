@@ -1287,12 +1287,12 @@ export interface IVoxmateStatic {
 
         // default timeout is 50ms
         // internal means VM only (no jukebox interrupts), default = true
-        rejectGesture(gesture: Gesture, timeout?: number, internally?: boolean): undefined;
+        rejectGesture(gesture: Gesture, timeout?: number, internally?: boolean): number | undefined;
 
         // default timeout is 50ms
         // kind is Regular by default. Shift is inferred from capitalization
         // internal means VM only (no jukebox interrupts), default = true
-        rejectKey(char: string, kind?: KeyKind, shift?: boolean, timeout?: number, internally?: boolean): undefined;
+        rejectKey(char: string, kind?: KeyKind, shift?: boolean, timeout?: number, internally?: boolean): number | undefined;
 
         // Note, if json == 'null', the rejected object will be undefined.
         rejectObject(json: string): undefined;
@@ -1518,6 +1518,7 @@ export interface IVoxmateStatic {
     system: {
 
         goto(target: string, payload?: any, version?: number): IVoxmatePromise<IVoxletExecutionResult>;
+        prepare(target: string): IVoxmatePromise<boolean>;
 
         profile(): IVoxmatePromise<IUserProfile>;
 
