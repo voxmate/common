@@ -745,6 +745,7 @@ export interface IPlans {
     isStoreAccountTaken: boolean;
     has: { name: string, isGift: boolean, endsAt: number | null, creditsPerMonth: number };
     creditsLeft: number;
+    hadFreeCreditsBefore: boolean;
     takenBack: { at: number, credits: number, words: string } | null;
     paysFor: IPlanPaidFor[];
     forSale: IPlanForSale[];
