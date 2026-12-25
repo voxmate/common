@@ -98,6 +98,8 @@ export const SUPPORTED_LANGUAGES: { [key in Language]: string } = {
 };
 
 export interface IAudioResult {
+    /** Whether the user could hear all of it. False too if the phone skipped it, or said something else in its place. */
+    playedToCompletion: boolean;
     interrupted: boolean;
     interruptionInput: UserInput | null;
 }
@@ -652,7 +654,7 @@ export type VoxmateEvent = {
     settings: IVoxmateSettings
 }
 
-export type VoxmateFeature = "beta" | "beta-update-1" | "beta-update-2" | "beta-update-6" | "beta-update-7";
+export type VoxmateFeature = "beta" | "beta-update-1" | "beta-update-2" | "beta-update-6" | "beta-update-7" | "asks-before-acting";
 
 export type EnvironmentInfo = {
     readonly isDevelopment: boolean;
@@ -1046,6 +1048,7 @@ export interface IPlaneRegion {
     height: number;
 
     label?: string;
+    sensitive?: boolean; // keeps the label private, as for `say()`
     haptic?: HapticSignal; // felt when a finger enters, HoverEnter by default
     activation?: PlaneActivation;
     component?: { text?: string, [key: string]: unknown }; // drawn for people who can see the screen
@@ -1061,6 +1064,7 @@ export interface IPlaneRegion {
 export type Plane = {
     title?: string; // spoken when the map opens, and again when the voxlet comes back to the front
     regions: IPlaneRegion[];
+    sensitive?: boolean; // keeps the title and every label private, as for `say()`
     defaultActivation?: PlaneActivation; // "doubleTap" by default
     claimTwoFingerSwipe?: boolean; // without it, two-finger swipes arrive as normal gestures
     push?: boolean; // opens on top of the current map instead of replacing it
@@ -1510,6 +1514,7 @@ export interface IVoxmateStatic {
         }
 
         grants: {
+            getGrants(ident: string): IVoxmatePromise<Partial<Record<VoxletPermission, boolean>>>;
             recordGrant(ident: string, permission: VoxletPermission, granted: boolean): IVoxmatePromise<boolean>;
         }
 
