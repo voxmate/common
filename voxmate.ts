@@ -165,8 +165,10 @@ export interface ISpeechOptions {
      * Keeps private text on the phone: only a voice that works offline reads it, and crash reports and logs leave it
      * out. The voice can differ from the usual one. Set it for anything that tells who the user knows, where they are,
      * or what they wrote or scanned, such as names from their contacts, phone numbers, notes and login codes.
+     * A phone without such a voice says `publicText` in its place, or that it can't read the text.
      */
     sensitive?: boolean;
+    publicText?: string;
 }
 
 export interface ISynthesizeOptions {
@@ -641,12 +643,17 @@ export interface IYouTubeSubscriptionStatus {
     subscriptionId: string;
 }
 
+export interface IListedNotification extends INotification {
+    wasSpoken: boolean;
+}
+
 export interface INotificationCollection {
-    notifications: INotification[];
+    notifications: IListedNotification[];
 }
 
 export interface INotificationSettings {
     dnd: boolean;
+    dndInForce: boolean;
 }
 
 export type VoxmateEvent = {
