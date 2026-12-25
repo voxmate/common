@@ -1522,6 +1522,8 @@ export interface IVoxmateStatic {
         grants: {
             getGrants(ident: string): IVoxmatePromise<Partial<Record<VoxletPermission, boolean>>>;
             recordGrant(ident: string, permission: VoxletPermission, granted: boolean): IVoxmatePromise<boolean>;
+            getsTestFixes(ident: string): boolean;
+            setGetsTestFixes(ident: string, wanted: boolean): IVoxmatePromise<boolean>;
         }
 
         external: {
