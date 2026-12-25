@@ -602,8 +602,14 @@ export interface ISocketBeat {
     everyMs: number;
 }
 
+export interface ISocketInterruption {
+    begins: string;
+    ends: string;
+}
+
 export interface ISocketOptions {
     beat?: ISocketBeat;
+    interruption?: ISocketInterruption;
 }
 
 export interface IYouTubePlaybackResult {
@@ -1520,6 +1526,8 @@ export interface IVoxmateStatic {
         requestVoxletUpdateCheck(): void;
 
         checkBatteryLevel(): IVoxmatePromise<number>;
+
+        stayAwake(ms: number): void;
 
         copyToClipboard(kind: ClipboardDataKind, data: String): void;
 
