@@ -24,6 +24,10 @@ export function getVoiceProviderInHumanReadableForm(name: string): string {
         return "Huawei HiAI";
     }
 
+    if (name.indexOf("com.apple") !== -1) {
+        return "Apple";
+    }
+
     if (name.startsWith("com."))
         name = name.substr("com.".length);
 
@@ -227,7 +231,13 @@ export function getLanguageNameFromLocale(locale: string) {
         "en-bz": "English Belize",
         "en-ca": "English Canadian",
         "en-ie": "English Ireland",
-        "em-jm": "English Jamaican",
+        "en-in": "English Indian",
+        "en-jm": "English Jamaican",
+        "en-ke": "English Kenyan",
+        "en-ng": "English Nigerian",
+        "en-nz": "English New Zealand",
+        "en-ph": "English Philippine",
+        "en-sg": "English Singaporean",
         "en-za": "English South African",
         "en-gb": "English United Kingdom",
         "en-tt": "English Trinidad",

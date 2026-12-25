@@ -397,6 +397,9 @@ export interface IPlayerStatus {
 export interface IVoxmateVoiceDescriptor {
     voiceId: string;
     name: string | null;
+    description: string | null;
+    sample: string | null;
+    isDefault: boolean;
     language: Language;
     gender: "Male" | "Female" | "Unspecified";
     network: boolean;
@@ -411,9 +414,9 @@ export interface IVoiceSettings {
 
 export interface IVoiceSettingsSpecification {
     info: IVoiceSettings | null;
-    dynamicInfo: IVoiceSettings | null;
     content: IVoiceSettings | null;
-    dynamicContent: IVoiceSettings | null;
+    fallbackInfo: IVoiceSettings | null;
+    fallbackContent: IVoiceSettings | null;
 }
 
 export enum VoxmateKeyboard {
