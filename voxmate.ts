@@ -725,7 +725,11 @@ export interface IPlanPaidFor extends INamedPlan {
     renews: boolean;
     endsAt: number;
     next: INamedPlan | null;
+    action: PlanAction | null;
 }
+
+export type PlanAction = "cancel" | "restore";
+export type PlanManaged = "cancelled" | "restored" | "nothing changed" | "page opened";
 
 export type PlanDecision =
     { answer: "buy" } |
@@ -742,6 +746,7 @@ export interface IPlanForSale extends INamedPlan {
 
 export interface IPlans {
     storeName: string;
+    storeWords: { changeNow: string, subscriptionsPage: string };
     isStoreAccountTaken: boolean;
     has: { name: string, isGift: boolean, endsAt: number | null, creditsPerMonth: number };
     creditsLeft: number;
@@ -1513,7 +1518,7 @@ export interface IVoxmateStatic {
         plans: {
             list(): IVoxmatePromise<IPlans>
             buy(productId: string): IVoxmatePromise<PlanEnding>
-            manage(productId?: string): IVoxmatePromise<void>
+            manage(productId?: string, action?: PlanAction): IVoxmatePromise<PlanManaged>
         }
 
         billboard: {
