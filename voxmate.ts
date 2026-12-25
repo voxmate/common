@@ -98,6 +98,8 @@ export const SUPPORTED_LANGUAGES: { [key in Language]: string } = {
 };
 
 export interface IAudioResult {
+    /** Whether the user could hear all of it. False too if the phone skipped it, or said something else in its place. */
+    playedToCompletion: boolean;
     interrupted: boolean;
     interruptionInput: UserInput | null;
 }
@@ -652,7 +654,7 @@ export type VoxmateEvent = {
     settings: IVoxmateSettings
 }
 
-export type VoxmateFeature = "beta" | "beta-update-1" | "beta-update-2" | "beta-update-6" | "beta-update-7";
+export type VoxmateFeature = "beta" | "beta-update-1" | "beta-update-2" | "beta-update-6" | "beta-update-7" | "asks-before-acting";
 
 export type EnvironmentInfo = {
     readonly isDevelopment: boolean;
