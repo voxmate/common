@@ -1046,6 +1046,7 @@ export interface IPlaneRegion {
     height: number;
 
     label?: string;
+    sensitive?: boolean; // keeps the label private, as for `say()`
     haptic?: HapticSignal; // felt when a finger enters, HoverEnter by default
     activation?: PlaneActivation;
     component?: { text?: string, [key: string]: unknown }; // drawn for people who can see the screen
@@ -1061,6 +1062,7 @@ export interface IPlaneRegion {
 export type Plane = {
     title?: string; // spoken when the map opens, and again when the voxlet comes back to the front
     regions: IPlaneRegion[];
+    sensitive?: boolean; // keeps the title and every label private, as for `say()`
     defaultActivation?: PlaneActivation; // "doubleTap" by default
     claimTwoFingerSwipe?: boolean; // without it, two-finger swipes arrive as normal gestures
     push?: boolean; // opens on top of the current map instead of replacing it
