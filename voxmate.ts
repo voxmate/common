@@ -1515,6 +1515,7 @@ export interface IVoxmateStatic {
     system: {
 
         goto(target: string, payload?: any, version?: number): IVoxmatePromise<IVoxletExecutionResult>;
+        prepare(target: string): IVoxmatePromise<boolean>;
 
         profile(): IVoxmatePromise<IUserProfile>;
 
