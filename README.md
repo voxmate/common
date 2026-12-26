@@ -110,3 +110,4 @@ When `voxmate.system.goto(ident, payload)` can't open a voxlet, it fails with a 
 | `voxmate.agent.chat` | 4 |
 | `ageMs` of a position from `voxmate.location` | 6 |
 | `voxmate.ui.moveTo`, and with it every screen of `@voxmate/orc` | 7 |
+| `voxmate.world.setRenderer` | 7 |
