@@ -115,7 +115,9 @@ A refused question throws an error with the name `AiRefusedError`. Its `message`
 - Keys pressed while the phone records, or while it shows a billboard.
 - Whatever has waited longer than above.
 
-**A key that cuts a line short comes twice**, and only then: as `interruptionInput` of `say`, and to your listener with `isInterrupt: true`. Handle it in one of the two places. `@voxmate/orc` does all of this for you.
+**A key that cuts a line short comes twice**, and only then: as `interruptionInput` of `say`, and to your listener with `isInterrupt: true`. Handle it in one of the two places.
+
+`@voxmate/orc` does all of this for you, except for one thing: if you took a letter yourself with `get()` and then open a text field, pass it on with `editField(text, {typed: letter})`. In ORC a letter that nobody takes waits for 1.5 seconds, and without a limit in forms, text fields and menus that take letters.
 
 ## Opening another voxlet
 
