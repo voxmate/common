@@ -60,7 +60,8 @@ try {
 ```
 
 - `mode` is `"auto"`, `"fast"` or `"strong"`. Which model answers is Voxmate's choice.
-- `maxTokens` limits the answer, and with it the price. Without it an answer has at most 1,024 tokens, which is about five minutes of speech, and never more than 4,096. An answer that reaches the limit ends in the middle of a sentence, and it can be empty.
+- `maxTokens` is a rough end for the answer. The AI doesn't know it and stops there in the middle of a sentence, so say in the talk how long the answer should be.
+- The AI thinks before it answers, most of all in `strong`. Thinking is paid like the answer, and gets room on top of `maxTokens`. Both together never have more than 4,096 tokens. If a question is so hard that thinking uses all of them, the answer is empty: say something then, because silence tells the user nothing.
 - Only what the voxlet passes goes out. The AI knows nothing about the user, remembers nothing from one call to the next, and gets no saved secret. Don't pass anything private that the question doesn't need: it goes to the company that makes the AI.
 - An answer usually takes 2 to 10 seconds and at most a minute, so tell the user that you are asking. Two questions of a voxlet run at once, and more wait for their turn.
 - A question that has been sent is finished and paid even if the voxlet closes. A question that fails costs nothing.
@@ -71,11 +72,11 @@ A refused question throws an error with the name `AiRefusedError`. Its `message`
 |---|---|
 | `credits` | The user has no credits left |
 | `limit` | The voxlet has used its share of the month: a third of the user's credits, for AI and online voices together |
-| `busy` | Five AI questions of this user are running already |
+| `busy` | Three questions of this voxlet are running already, or five of this user. A question that was cancelled runs on until the AI has ended it |
 | `offline` | There is no connection. If it broke while the AI was answering, that answer is lost |
 | `signed-out` | The user has to sign in again |
 | `too-long` | The talk is longer than about 40,000 letters, or 13,000 in a script such as Chinese |
-| `unavailable` | The AI doesn't answer, or took longer than a minute |
+| `unavailable` | The AI doesn't answer, or took too long |
 
 `invalid` is a mistake of the voxlet, such as an unknown `mode`. It isn't an `AiRefusedError`, and its message is for you.
 
