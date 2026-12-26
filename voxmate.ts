@@ -114,6 +114,7 @@ export interface IVoxletExecutionResult {
     timeTaken: number;
     code: number;
     data?: any;
+    ownInputsFrom?: number | null;
 }
 
 export interface IResource {
@@ -1277,7 +1278,7 @@ export interface IVoxmateStatic {
 
     input: {
 
-        subscribe(fn: (ui: UserInput) => void, scope: boolean): DeregisterFunction;
+        subscribe(fn: (ui: UserInput) => void, scope: boolean): (lastUsedInput?: number) => void;
 
         // Notify the VM that the following gestures need to be executed in new scopes.
         // To reset, call with empty array.
