@@ -1111,6 +1111,16 @@ export interface IAgentScriptRunResult {
 
 export type PlaneActivation = "doubleTap" | "lift";
 
+export interface IPlaneComponent {
+    kind?: "button" | "key" | "text" | "picture"; // "button" by default
+    text?: string;
+    strong?: boolean;
+    chosen?: boolean;
+    disabled?: boolean;
+    shaded?: boolean;
+    picture?: string;
+}
+
 export interface IPlaneRegion {
     id: string;
 
@@ -1125,7 +1135,8 @@ export interface IPlaneRegion {
     showText?: string; // what the screen shows in place of the label
     haptic?: HapticSignal; // felt when a finger enters, HoverEnter by default
     activation?: PlaneActivation;
-    component?: { text?: string, [key: string]: unknown }; // drawn for people who can see the screen
+    component?: IPlaneComponent;
+    types?: string;
 
     on?: {
         ACTIVATE?: (event: IPlaneActivateEvent) => void;
@@ -1143,6 +1154,9 @@ export type Plane = {
     defaultActivation?: PlaneActivation; // "doubleTap" by default
     claimTwoFingerSwipe?: boolean; // without it, two-finger swipes arrive as normal gestures
     push?: boolean; // opens on top of the current map instead of replacing it
+    replaces?: string;
+    swipes?: boolean;
+    sideways?: boolean;
 } & (
     // The size of the map in units of your choice, stretched to fill the screen.
     { viewport: { width: number, height: number }, webViewHandleId?: undefined } |
@@ -1396,6 +1410,7 @@ export interface IVoxmateStatic {
         // Opens a touch map and returns its layer id. Replaces the map that the same scope has open.
         showPlane(plane: Plane, onEvent?: (event: PlaneEvent) => void): string;
         clearPlane(layerId?: string): boolean; // the topmost map by default
+        moveTo(layerId: string, regionId: string | null): boolean;
 
         // Shows a page for people who can see the screen, and returns its handle at once.
         // To make it touchable, open a map over it with webViewHandleId.

@@ -31,6 +31,20 @@ await voxmate.audio.say(code, {sensitive: true, spell: true, publicText: "Your p
 
 The title and the regions of a `Plane`, a map to touch, take `sensitive` and `showText` too.
 
+## Maps to touch
+
+`voxmate.ui.showPlane` puts regions on the screen, in units of your own that are stretched to fill it. A finger that enters a region hears its `label`, and a double-tap activates it, or lifting the finger if its `activation` is `"lift"`. For rows of buttons and keys use the screens of `@voxmate/orc`, which need no coordinates.
+
+- `component` says how a region looks: its `kind`, the `text` or `picture` in it, and whether it is `strong`, `chosen`, `disabled` or `shaded`. A picture is an asset such as `"~cat.png"` or the id of a stored resource. Colours and sizes are the phone's business, because the user chooses the contrast.
+- `types` hands a character to the voxlet as a typed key instead of sending an `activate` event.
+- `swipes: true` lets quick strokes of one finger through as gestures. Without it, one finger only explores.
+- `sideways: true` is for a phone held on its side, with its top to the left.
+- `replaces` names the layer to redraw, wherever it is in the stack.
+
+`voxmate.ui.moveTo(layerId, regionId)` takes the user to a region and says its name. After that a double-tap anywhere activates it, until a finger explores again. With `null` the user is at a place of the voxlet's own, and a double-tap anywhere arrives as a gesture.
+
+A counter-clockwise circle always leaves the voxlet. No map can take it.
+
 ## Voices
 
 The user chooses the voices, and a line only says who speaks: `actor` is `Actor.Informational` for the voxlet's own words and `Actor.Content` for what it presents. In the settings these are `info` and `content`. `fallbackInfo` and `fallbackContent` work offline: they read private lines, and take over without a connection.
@@ -51,3 +65,4 @@ When `voxmate.system.goto(ident, payload)` can't open a voxlet, it fails with a 
 |---|---|
 | `voxmate.system.prepare`, `voxmate.system.stayAwake` | 2 |
 | `voxmate.audio.getVoices` | 3 |
+| `voxmate.ui.moveTo`, and with it every screen of `@voxmate/orc` | 5 |
