@@ -1499,6 +1499,7 @@ export interface IVoxmateStatic {
         querySource(id: string): IWorldHearing;
 
         setSceneDucking(gain: number): void; // 0..1 for everything, for example 0.25 while speaking
+        setRenderer(renderer: "full" | "simple"): void;
 
         watch(handler: (event: WorldEvent) => void): DeregisterFunction;
     };
