@@ -38,6 +38,7 @@ The title and the regions of a `Plane`, a map to touch, take `sensitive` and `sh
 - `component` says how a region looks: its `kind`, the `text` or `picture` in it, and whether it is `strong`, `chosen`, `disabled` or `shaded`. A picture is an asset such as `"~cat.png"` or the id of a stored resource. Colours and sizes are the phone's business, because the user chooses the contrast.
 - `types` hands a character to the voxlet as a typed key instead of sending an `activate` event.
 - `swipes: true` lets quick strokes of one finger through as gestures. Without it, one finger only explores.
+- `speakAfterMs` lets the finger rest that long in a region before its name is spoken. Without it, names are spoken at once. `haptic: "none"` on a region keeps the phone from vibrating, and `quiet: true` from saying its label.
 - `sideways: true` is for a phone held on its side, with its top to the left.
 - `replaces` names the layer to redraw, wherever it is in the stack.
 

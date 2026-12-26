@@ -1140,8 +1140,9 @@ export interface IPlaneRegion {
     label?: string;
     sensitive?: boolean; // makes the label private, as for `say()`: the screen shows "Private"
     showText?: string; // what the screen shows in place of the label
-    haptic?: HapticSignal; // felt when a finger enters, HoverEnter by default
+    haptic?: HapticSignal | "none"; // felt when a finger enters, HoverEnter by default
     activation?: PlaneActivation;
+    quiet?: boolean;
     component?: IPlaneComponent;
     types?: string;
 
@@ -1164,6 +1165,7 @@ export type Plane = {
     replaces?: string;
     swipes?: boolean;
     sideways?: boolean;
+    speakAfterMs?: number;
 } & (
     // The size of the map in units of your choice, stretched to fill the screen.
     { viewport: { width: number, height: number }, webViewHandleId?: undefined } |
