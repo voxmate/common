@@ -53,6 +53,46 @@ The user chooses the voices, and a line only says who speaks: `actor` is `Actor.
 
 `voice: "cast:narrator"` and the other character voices need the permission `voice-actor`. They are online voices, so a private line never gets one.
 
+## Asking an AI
+
+`voxmate.agent.chat(messages, options)` sends a talk to an AI and gives back its answer as text, in one or more pieces. It needs the permission `ai`: the user hears "May it ask an AI, which uses your credits?", and what the voxlet asks is paid from their credits.
+
+```ts
+let answer = "";
+try {
+    const talk = [
+        {role: "system", content: "You ask quiz questions. Answer in plain sentences, without Markdown."},
+        {role: "user", content: "One question about birds."},
+    ];
+    for await (const piece of voxmate.agent.chat(talk, {mode: "fast", maxTokens: 200}))
+        answer += piece;
+} catch (e) {
+    if (e.name !== "AiRefusedError")
+        throw e;
+    await voxmate.audio.say(e.message);
+}
+```
+
+- `mode` is `"auto"`, `"fast"` or `"strong"`. Which model answers is Voxmate's choice.
+- `maxTokens` limits the answer, and with it the price. Without it an answer has at most 1,024 tokens, which is about five minutes of speech, and never more than 4,096. An answer that reaches the limit ends in the middle of a sentence, and it can be empty.
+- Only what the voxlet passes goes out. The AI knows nothing about the user, remembers nothing from one call to the next, and gets no saved secret. Don't pass anything private that the question doesn't need: it goes to the company that makes the AI.
+- An answer usually takes 2 to 10 seconds and at most a minute, so tell the user that you are asking. Two questions of a voxlet run at once, and more wait for their turn.
+- A question that has been sent is finished and paid even if the voxlet closes. A question that fails costs nothing.
+
+A refused question throws an error with the name `AiRefusedError`. Its `message` is a whole sentence for the user, and its `code` is a word for the voxlet:
+
+| `code` | Why |
+|---|---|
+| `credits` | The user has no credits left |
+| `limit` | The voxlet has used its share of the month: a third of the user's credits, for AI and online voices together |
+| `busy` | Five AI questions of this user are running already |
+| `offline` | There is no connection. If it broke while the AI was answering, that answer is lost |
+| `signed-out` | The user has to sign in again |
+| `too-long` | The talk is longer than about 40,000 letters, or 13,000 in a script such as Chinese |
+| `unavailable` | The AI doesn't answer, or took longer than a minute |
+
+`invalid` is a mistake of the voxlet, such as an unknown `mode`. It isn't an `AiRefusedError`, and its message is for you.
+
 ## Opening another voxlet
 
 When `voxmate.system.goto(ident, payload)` can't open a voxlet, it fails with a word that says why: `"NO_LONGER_SHARED"` if its maker has withdrawn it, `"INVALID_VERSION"` if it needs a newer Voxmate, `"NO_INTERNET"`, or `"CONSENT_DENIED"` if the user didn't allow what it needs.
@@ -65,4 +105,5 @@ When `voxmate.system.goto(ident, payload)` can't open a voxlet, it fails with a 
 |---|---|
 | `voxmate.system.prepare`, `voxmate.system.stayAwake` | 2 |
 | `voxmate.audio.getVoices` | 3 |
+| `voxmate.agent.chat` | 4 |
 | `voxmate.ui.moveTo`, and with it every screen of `@voxmate/orc` | 5 |
