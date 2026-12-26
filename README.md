@@ -109,3 +109,4 @@ When `voxmate.system.goto(ident, payload)` can't open a voxlet, it fails with a 
 | `voxmate.audio.getVoices` | 3 |
 | `voxmate.agent.chat` | 4 |
 | `voxmate.ui.moveTo`, and with it every screen of `@voxmate/orc` | 5 |
+| `ageMs` of a position from `voxmate.location` | 6 |

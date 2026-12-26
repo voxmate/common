@@ -282,6 +282,7 @@ export interface IGPSLocation extends IGeoLocation {
     accuracy: number;
     speed?: number | null;    // ground speed in m/s, null when the platform cannot supply it
     altitude?: number | null; // metres above sea level, null when unavailable
+    ageMs: number;            // how long ago the phone measured it. The first reading of a watch can be old
 }
 
 export interface ICompassReading {
@@ -1516,6 +1517,7 @@ export interface IVoxmateStatic {
         querySource(id: string): IWorldHearing;
 
         setSceneDucking(gain: number): void; // 0..1 for everything, for example 0.25 while speaking
+        setRenderer(renderer: "full" | "simple"): void;
 
         watch(handler: (event: WorldEvent) => void): DeregisterFunction;
     };
