@@ -56,6 +56,7 @@ export enum Sound {
     ExpandHint = 33,
     Expand = 34,
     Hint = 35,
+    SecretHint = 36,
 
     Error = -1
 }
@@ -153,7 +154,16 @@ export interface ISpeechOptions {
 
     visuallyHidden?: boolean;
     demo?: boolean;
+
+    /** What the screen shows in place of the spoken text. */
     showText?: string;
+
+    /**
+     * Reads the whole text sign by sign, for passwords and codes: every sign has a name, nothing is left out, and
+     * capitals are announced. Say what it is in a line of its own, before it. Names of signs are in English.
+     */
+    spell?: boolean;
+
     autoDetectLanguage?: boolean;
     languageContext?: string[];
 
@@ -163,11 +173,19 @@ export interface ISpeechOptions {
     sayId?: string;
 
     /**
-     * Keeps private text on the phone: only a voice that works offline reads it, and crash reports and logs leave it
-     * out. The voice can differ from the usual one. Set it for anything that tells who the user knows, where they are,
-     * or what they wrote or scanned, such as names from their contacts, phone numbers, notes and login codes.
+     * Makes the whole line private. Only a voice that works offline reads it, crash reports and logs leave it out, and
+     * the screen shows "Private". Set it for anything that tells who the user knows, where they are, or what they wrote
+     * or scanned, and for passwords and codes.
+     *
+     * Nothing else protects a line. Voxmate doesn't look for private words, and it doesn't remember what was typed into
+     * a password field: a line that isn't marked goes to online voices, logs and the screen like any other.
+     *
+     * Where the text is the user's own and no secret, such as a contact's name or a note, give it as `showText` too.
+     * People who see a little read along.
      */
     sensitive?: boolean;
+
+    /** Said in place of a sensitive line if the phone has no voice for private text. Any voice may say it. */
     publicText?: string;
 }
 
@@ -1103,7 +1121,8 @@ export interface IPlaneRegion {
     height: number;
 
     label?: string;
-    sensitive?: boolean; // keeps the label private, as for `say()`
+    sensitive?: boolean; // makes the label private, as for `say()`: the screen shows "Private"
+    showText?: string; // what the screen shows in place of the label
     haptic?: HapticSignal; // felt when a finger enters, HoverEnter by default
     activation?: PlaneActivation;
     component?: { text?: string, [key: string]: unknown }; // drawn for people who can see the screen
@@ -1119,7 +1138,8 @@ export interface IPlaneRegion {
 export type Plane = {
     title?: string; // spoken when the map opens, and again when the voxlet comes back to the front
     regions: IPlaneRegion[];
-    sensitive?: boolean; // keeps the title and every label private, as for `say()`
+    sensitive?: boolean; // makes the title and every label private, as for `say()`
+    showText?: string; // what the screen shows in place of the title
     defaultActivation?: PlaneActivation; // "doubleTap" by default
     claimTwoFingerSwipe?: boolean; // without it, two-finger swipes arrive as normal gestures
     push?: boolean; // opens on top of the current map instead of replacing it
