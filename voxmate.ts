@@ -844,14 +844,21 @@ export interface IDriverChatMessage {
     content: string;
 }
 
-// Errors thrown from a driver stream carry a feature-detectable `code`:
-// "no_provider" — no enabled driver for the service-kind (catch and fall back);
-// "driver_failed" — the driver crashed or errored mid-call (the registry disables it);
-// "cancelled" — the call was cancelled.
-export type DriverErrorCode = "no_provider" | "driver_failed" | "cancelled";
+export interface IChatOptions {
+    mode?: "auto" | "fast" | "strong";
+    maxTokens?: number;
+}
+
+export type AiRefusalCode = "credits" | "limit" | "busy" | "offline" | "signed-out" | "too-long" | "unavailable";
+export type DriverErrorCode = AiRefusalCode | "invalid" | "no_provider" | "driver_failed" | "cancelled";
 
 export interface IDriverError extends Error {
     code: DriverErrorCode;
+}
+
+export interface IAiRefusal extends IDriverError {
+    name: "AiRefusedError";
+    code: AiRefusalCode;
 }
 
 // An async-iterable over one driver call. Lazy: the call dispatches on the first pull, so an
@@ -1652,7 +1659,7 @@ export interface IVoxmateStatic {
 
     agent: {
         buildVoxlet(spec: string, voxletId?: string): IVoxmatePromise<IAgentBuildResult>;
-        chat(messages: IDriverChatMessage[], opts?: Record<string, unknown>): IDriverStream<string>;
+        chat(messages: IDriverChatMessage[], opts?: IChatOptions): IDriverStream<string>;
         callIntrinsic(name: string, args?: unknown[]): IVoxmatePromise<unknown>;
         runScript(source: string, opts?: IAgentScriptRunOptions): IVoxmatePromise<IAgentScriptRunResult>;
     };
