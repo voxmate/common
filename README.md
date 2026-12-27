@@ -105,7 +105,7 @@ A refused question throws an error with the name `AiRefusedError`. Its `message`
 - A letter that is typed while your voxlet is still opening waits for it in the same way.
 - If a notice opens by itself over your voxlet, letters stay with the voxlet that the user was typing into, until they pause.
 - When one of Voxmate's own voxlets closes over yours, such as a text field, everything that the user typed and swiped after sending it comes to you: in the same order, after the answer of `goto`, and however long the closing took. Two exceptions are below.
-- If you open another voxlet because of a letter, pass that letter's `sequence` as `lettersAfter` to `voxmate.system.goto`. The letters after it then go to the voxlet you open. Your voxlet may have seen some of them before it was covered: ignore those.
+- If you open another voxlet because of a letter, pass that letter's `sequence` as `lettersAfter` to `voxmate.system.goto`. The letters after it then go to the voxlet you open. If that is one of Voxmate's own, such as a text field, swipes and taps after the first letter go along too, in the same order. Your voxlet may have seen some of all this before it was covered: ignore it.
 
 **What goes to nobody**
 
@@ -113,7 +113,7 @@ A refused question throws an error with the name `AiRefusedError`. Its `message`
 - Swipes, taps and spoken answers that come before one of the phone's own questions was read to its end. The user feels and hears a tick, and the question goes on. Only a swipe left counts, as a no.
 - Letters that are typed after picking "Enter a new one" go to the page for the new secret, or to nobody if that page can't open.
 - Letters after a page for a new secret has closed or a voxlet has crashed, until the same pause.
-- Taps and swipes right that are made while one of Voxmate's own voxlets closes. They would choose something that the user hasn't heard yet. Of several swipes left, only the first one counts.
+- Taps and swipes right that are made while one of Voxmate's own voxlets closes. They would choose something that the user hasn't heard yet. If the user has typed something in between, they count, because they belong to what was typed. Of several swipes left, only the first one counts.
 - Whatever is made while any other voxlet closes.
 - Keys pressed while the phone records, or while it shows a billboard.
 - Whatever has waited longer than above.
