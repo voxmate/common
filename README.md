@@ -106,6 +106,8 @@ Voxmate keeps every key, swipe, tap and spoken command once, in the order in whi
 
 Don't use both at once: what `subscribe` hands you is gone from `keys()`.
 
+**A key's `sequence`** says which of two keys was made first, and names the key for `read` and `putBack`. That's all it is good for. A gap between two numbers means nothing, and no key has a number that you could work out: compare them and hand them back, but never calculate with them.
+
 **What waits for you**
 
 - If nobody in your voxlet listens, letters wait for 10 seconds, and everything else for 0.6 seconds. A swipe up or down waits as long as a letter that came after it, and so does every swipe or tap between two letters. The time starts anew whenever you take a key, and time in which another voxlet or a phone call covers yours doesn't count. With `onKey` everything waits until you use it, and a tap that came behind a letter before that is still there.

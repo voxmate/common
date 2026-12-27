@@ -261,7 +261,10 @@ export interface IKeyPress {
     keyKind: KeyKind;
 }
 
-export type UserInputBase = { sequence: number; isInterrupt: boolean; origin: number }
+declare const onlyForComparingAndHandingBack: unique symbol;
+export type KeyNumber = number & { readonly [onlyForComparingAndHandingBack]: true };
+
+export type UserInputBase = { sequence: KeyNumber; isInterrupt: boolean; origin: number }
 export type GestureUserInput = UserInputBase & { kind: "gesture", gesture: Gesture, source: UserInputSource }
 export type KeyPressUserInput = UserInputBase & { kind: "keyPress" } & IKeyPress
 export type CommandUserInput = UserInputBase & { kind: "command", transcript: string }
@@ -1324,8 +1327,8 @@ export interface IVoxmateStatic {
         subscribe(fn: (ui: UserInput) => void, scope: boolean): DeregisterFunction;
 
         keys(): UserInput[];
-        read(sequence: number): void;
-        putBack(sequence: number): void;
+        read(sequence: KeyNumber): void;
+        putBack(sequence: KeyNumber): void;
         onKey(fn: () => void): DeregisterFunction;
 
         // Notify the VM that the following gestures need to be executed in new scopes.
