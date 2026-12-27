@@ -14,7 +14,8 @@ Needs Voxmate with engine 8 for everything around keys. Older phones say "Please
 - Gone: the fourth argument `lettersAfter` of `voxmate.system.goto`, and `ownInputsFrom` in its result. The next voxlet finds the letters by itself.
 - Gone: the number that could be given to the function that `subscribe` returns. Call it without one.
 - Nothing opens by itself while the user fills in one of Voxmate's own text fields or number pads, or within a minute after it. Use them for anything private: a voxlet that takes letters itself isn't covered.
-- Elsewhere, whatever opens by itself gets no key, swipe or tap until it has been heard for a second, or has been silent for as long as the user pauses between two letters. Its buttons on the screen appear only then.
+- Elsewhere, whatever opens by itself gets no swipe or tap until it has been heard for a second, or has been silent for as long as the user pauses between two letters. Its buttons on the screen appear only then. It gets letters only after a second of sound, or after a swipe or tap that counted there.
+- A notice for the voxlet in front reaches it at once, also right after its text field has closed.
 - New: `endedAt` in the result of `say` tells when the line ended.
 - A swipe or tap that isn't used yet when something opens by itself is struck with a tick.
 - Nothing opens over a private page any more, and a second `goto` waits until the first voxlet is closed.
