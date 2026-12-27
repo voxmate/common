@@ -115,7 +115,7 @@ Don't use both at once: what `subscribe` hands you is gone from `keys()`.
 - A swipe left waits for the letters before it, like every other key. If somebody types a word and swipes left, you get the word first and then the swipe.
 - Nothing opens over a private page, which is a page for a new secret or a text field that was opened with `sensitive`. A `goto`, a notice or a link that comes meanwhile waits until the page is closed, and comes then in its order. A voxlet can't open anything over the vault either.
 - Your voxlet can open one other voxlet at a time. A second `goto` waits until the first one is closed.
-- Whatever opens by itself, such as a notice, a reminder or a link, gets nothing until it has been heard: after one second of sound in all, or after three seconds without any. Both are counted from the last key that went on below. A first line that is slow to load is waited for, up to 10 seconds. Until then letters go on in the voxlet in which the user was typing, and so do the tap or swipe that sends them and the swipe to the next field. Buttons on the screen of what has opened do nothing until then either.
+- Whatever opens by itself, such as a notice, a reminder or a link, gets nothing until it has been heard: after one second of sound in all, or after a silence as long as the user's own pause between two letters, which is 3 to 10 seconds. Both are counted from the last key that went on below. A line without a letter or a digit counts as silence. A first line that is slow to load is waited for, up to 10 seconds. Until then letters go on in the voxlet in which the user was typing, and so do the tap or swipe that sends them and the swipe to the next field. Buttons on the screen of what has opened aren't shown and do nothing until then either.
 - Every other swipe, tap or spoken command that is made before something was heard is struck at once, with a tick. So is one that your voxlet hasn't used yet when something opens over it. The user makes it again, and nothing is opened, sent or deleted by a swipe from a minute ago.
 - When one of Voxmate's own voxlets closes over yours, such as a text field, everything that the user typed and swiped after sending it comes to you, in the same order and after the answer of `goto`. Two exceptions are below.
 
@@ -135,6 +135,8 @@ Don't use both at once: what `subscribe` hands you is gone from `keys()`.
 - Whatever has waited longer than above.
 
 **A key that cuts a line short** is named in `interruptionInput` of `say`, and still waits in the list. With `subscribe` it comes to your listener as well, with `isInterrupt: true`: handle it in one of the two places. If you use it without listening, `read` it, or whoever listens next gets it too. Keys that were made before it come first, so go by `sequence`.
+
+**When a line ended** is in `endedAt` of the result of `say`, on the same clock as the `origin` of a key. A swipe with an older `origin` was made before the user had heard all of it, even if it is still waiting, so don't take it for a yes.
 
 **In `@voxmate/orc`** the screen on top reads.
 

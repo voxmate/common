@@ -103,6 +103,7 @@ export interface IAudioResult {
     playedToCompletion: boolean;
     interrupted: boolean;
     interruptionInput: UserInput | null;
+    endedAt: number;
 }
 
 // @ts-ignore
