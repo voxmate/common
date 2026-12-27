@@ -1,0 +1,20 @@
+# What has changed
+
+## 0.5.0
+
+Needs Voxmate with engine 8 for everything around keys. Older phones say "Please update Voxmate to open this app."
+
+**One list of keys**
+
+- New: `voxmate.input.keys()`, `read(sequence)`, `putBack(sequence)` and `onKey(fn)`. They show what the user has typed and swiped, without using it up. The README explains them under "Who gets a key".
+- `subscribe(fn)` works as before.
+- Gone: the fourth argument `lettersAfter` of `voxmate.system.goto`, and `ownInputsFrom` in its result. The next voxlet finds the letters by itself.
+- Gone: the number that could be given to the function that `subscribe` returns. Call it without one.
+
+**Also new**
+
+- `IRegion` in a layer to touch takes `quiet`, `types`, `replaces`, `swipes`, `sideways` and `speakAfterMs`, and `haptic: "none"`. `voxmate.ui.moveTo` moves the focus to a region.
+- `component` has a type of its own, `IPlaneComponent`.
+- `voxmate.agent.chat` takes `IChatOptions`, and its refusals have a type, `IAiRefusal`.
+- A position says how old it is, in `ageMs`.
+- `voxmate.world.setRenderer`.

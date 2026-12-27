@@ -1,11 +1,12 @@
 {
   "name": "@voxmate/voxmate",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Voxmate base SDK — engine API typings, intrinsic wrappers, and core utilities for voxlet authoring",
   "type": "module",
   "license": "MIT",
   "author": "Gleb Zevkov <gleb@voxmate.com>",
   "files": [
+    "CHANGELOG.md",
     "voxmate.ts",
     "types.d.ts",
     "utility/",
