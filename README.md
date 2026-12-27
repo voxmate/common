@@ -102,13 +102,13 @@ Voxmate keeps every key, swipe, tap and spoken command once, in the order in whi
 **Two ways to read**
 
 - `voxmate.input.subscribe(fn)` hands you one key after the other. A key is used by getting it.
-- `keys()` shows what waits, without using it. `read(sequence)` uses the keys up to and including this one, and `putBack(sequence)` puts one back. `onKey(fn)` calls you whenever something waits. `@voxmate/orc` reads in this way.
+- `keys()` shows what waits, without using it. `read(sequence)` uses the keys up to and including this one, and `putBack(sequence)` puts one back. `onKey(fn)` calls you when something new waits, and again after a `read` that leaves something. `@voxmate/orc` reads in this way.
 
 Don't use both at once: what `subscribe` hands you is gone from `keys()`.
 
 **What waits for you**
 
-- If nobody in your voxlet listens, letters wait for 10 seconds, and everything else for 0.6 seconds. A swipe up or down waits as long as a letter that came after it, and every swipe or tap behind a letter waits as long as that letter. The time starts anew whenever you take a key, and time in which another voxlet or a phone call covers yours doesn't count. With `onKey` everything waits until you use it.
+- If nobody in your voxlet listens, letters wait for 10 seconds, and everything else for 0.6 seconds. A swipe up or down waits as long as a letter that came after it, and so does every swipe or tap between two letters. The time starts anew whenever you take a key, and time in which another voxlet or a phone call covers yours doesn't count. With `onKey` everything waits until you use it, and a tap that came behind a letter before that is still there.
 - What is made while your voxlet still opens waits for it, from the first letter on. Swipes and taps behind the letters come only with `keys()`: they were made before the user heard anything of your voxlet, and with `subscribe` you couldn't tell.
 - Letters that are typed while a notice opens over your voxlet stay with the voxlet that the user was typing into, until they pause. Swipes and taps made before the notice came stay with yours too.
 - When one of Voxmate's own voxlets closes over yours, such as a text field, everything that the user typed and swiped after sending it comes to you, in the same order and after the answer of `goto`. Two exceptions are below.
@@ -128,7 +128,7 @@ Don't use both at once: what `subscribe` hands you is gone from `keys()`.
 - Keys pressed while the phone records, or while it shows a billboard.
 - Whatever has waited longer than above.
 
-**A key that cuts a line short** is named in `interruptionInput` of `say`, and still waits in the list. With `subscribe` it comes to your listener as well, with `isInterrupt: true`: handle it in one of the two places. Keys that were made before it come first, so go by `sequence`.
+**A key that cuts a line short** is named in `interruptionInput` of `say`, and still waits in the list. With `subscribe` it comes to your listener as well, with `isInterrupt: true`: handle it in one of the two places. If you use it without listening, `read` it, or whoever listens next gets it too. Keys that were made before it come first, so go by `sequence`.
 
 **In `@voxmate/orc`** the screen on top reads.
 
