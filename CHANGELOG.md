@@ -13,6 +13,8 @@ Needs Voxmate with engine 8 for everything around keys. Older phones say "Please
 - A swipe left waits for the letters before it now. It no longer overtakes them.
 - Gone: the fourth argument `lettersAfter` of `voxmate.system.goto`, and `ownInputsFrom` in its result. The next voxlet finds the letters by itself.
 - Gone: the number that could be given to the function that `subscribe` returns. Call it without one.
+- Whatever opens by itself gets no key, swipe or tap until its first words have been heard for one second.
+- A swipe or tap that waited while something covered your voxlet counts only if your voxlet is back within 2 seconds. Letters, what sends them and the swipe to the next field always wait.
 - Nothing opens over a private page any more, and a second `goto` waits until the first voxlet is closed.
 - Only the voxlet in front can open a notice with `voxmate.notifications.trigger`. A driver, which runs in the background, is refused.
 
