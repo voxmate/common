@@ -141,3 +141,4 @@ When `voxmate.system.goto(ident, payload)` can't open a voxlet, it fails with a 
 | `ageMs` of a position from `voxmate.location` | 6 |
 | `voxmate.ui.moveTo`, and with it every screen of `@voxmate/orc` | 7 |
 | `voxmate.world.setRenderer` | 7 |
+| `voxmate.input.keys`, `read`, `putBack` and `onKey`, and with them everything that uses `@voxmate/orc` | 8 |
