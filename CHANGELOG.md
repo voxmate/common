@@ -9,6 +9,8 @@ Needs Voxmate with engine 8 for everything around keys. Older phones say "Please
 - New: `voxmate.input.keys()`, `read(sequence)`, `putBack(sequence)` and `onKey(fn)`. They show what the user has typed and swiped, without using it up. The README explains them under "Who gets a key".
 - A key's `sequence` has a type of its own, `KeyNumber`. Compare two of them, or hand one back to `read` or `putBack`, but don't calculate with it: gaps mean nothing, and the way keys are numbered will change.
 - `subscribe(fn)` works as before.
+- A tap or a swipe right that `keys()` shows when your voxlet starts is no answer: it was made before anybody heard your question.
+- A swipe left waits for the letters before it now. It no longer overtakes them.
 - Gone: the fourth argument `lettersAfter` of `voxmate.system.goto`, and `ownInputsFrom` in its result. The next voxlet finds the letters by itself.
 - Gone: the number that could be given to the function that `subscribe` returns. Call it without one.
 - Nothing opens over a private page any more, and a second `goto` waits until the first voxlet is closed.
