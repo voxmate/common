@@ -115,6 +115,8 @@ A refused question throws an error with the name `AiRefusedError`. Its `message`
 - Letters after a page for a new secret has closed or a voxlet has crashed, until the same pause.
 - Taps and swipes right that are made while one of Voxmate's own voxlets closes. They would choose something that the user hasn't heard yet. If the user has typed something in between, they count, because they belong to what was typed. Of several swipes left, only the first one counts.
 - Swipes and taps that are made while a voxlet opens, before any letter. They would choose something that the user hasn't heard yet.
+- The letter that opens a text field, if the user swipes left while the field still opens. The field closes again.
+- Swipes and taps that are made during a phone call, or while the phone announces something.
 - Whatever is made while any other voxlet closes.
 - Keys pressed while the phone records, or while it shows a billboard.
 - Whatever has waited longer than above.
