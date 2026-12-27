@@ -97,33 +97,46 @@ A refused question throws an error with the name `AiRefusedError`. Its `message`
 
 ## Who gets a key
 
-`voxmate.input.subscribe` hands your voxlet every key, swipe, tap and spoken command. Each one is handed over exactly once, in the order in which it was made, to everybody who listens at that moment.
+Voxmate keeps every key, swipe, tap and spoken command once, in the order in which they were made. A key belongs to nobody until somebody uses it. Only the voxlet in front reads, from one position on. Voxlets that open one another share a list, so whatever yours doesn't use is still there for the next one. A notice or a question that opens by itself has a list of its own.
+
+**Two ways to read**
+
+- `voxmate.input.subscribe(fn)` hands you one key after the other. A key is used by getting it.
+- `keys()` shows what waits, without using it. `read(sequence)` uses the keys up to and including this one, and `putBack(sequence)` puts one back. `onKey(fn)` calls you whenever something waits. `@voxmate/orc` reads in this way.
+
+Don't use both at once: what `subscribe` hands you is gone from `keys()`.
 
 **What waits for you**
 
-- A key that comes while nobody listens waits for the next `subscribe`: letters for 10 seconds, everything else for 0.6 seconds. The time starts anew whenever you take a key, and time in which another voxlet or a phone call covers yours doesn't count. A swipe up or down waits as long as a letter that came after it, and so does every swipe or tap between two letters. So you can stop listening on one screen and start on the next, and no letter gets lost in between.
-- A letter that is typed while your voxlet is still opening waits for it in the same way. Swipes and taps that follow it wait too, but only for Voxmate's own voxlets, such as a text field.
-- If a notice opens by itself over your voxlet, letters stay with the voxlet that the user was typing into, until they pause. Swipes and taps made before the notice came stay with yours too.
-- When one of Voxmate's own voxlets closes over yours, such as a text field, everything that the user typed and swiped after sending it comes to you: in the same order, after the answer of `goto`, and however long the closing took. Two exceptions are below.
-- If you open another voxlet because of a letter, pass that letter's `sequence` as `lettersAfter` to `voxmate.system.goto`. The letters after it then go to the voxlet you open. If that is one of Voxmate's own, such as a text field, swipes and taps after the first letter go along too, in the same order. Your voxlet may have seen some of all this before it was covered: ignore it.
+- If nobody in your voxlet listens, letters wait for 10 seconds, and everything else for 0.6 seconds. A swipe up or down waits as long as a letter that came after it, and every swipe or tap behind a letter waits as long as that letter. The time starts anew whenever you take a key, and time in which another voxlet or a phone call covers yours doesn't count. With `onKey` everything waits until you use it.
+- What is made while your voxlet still opens waits for it, from the first letter on. Swipes and taps behind the letters come only with `keys()`: they were made before the user heard anything of your voxlet, and with `subscribe` you couldn't tell.
+- Letters that are typed while a notice opens over your voxlet stay with the voxlet that the user was typing into, until they pause. Swipes and taps made before the notice came stay with yours too.
+- When one of Voxmate's own voxlets closes over yours, such as a text field, everything that the user typed and swiped after sending it comes to you, in the same order and after the answer of `goto`. Two exceptions are below.
 
 **What goes to nobody**
 
+- Letters that are typed for a voxlet that doesn't open, because it can't be loaded or the user refused what it needs. The user hears the sound for a mistake.
 - Letters that are typed while the phone itself asks something, such as for a permission. One could be part of a password. If the question ends without an answer, the letters that follow go to nobody either, until the user pauses for 3 seconds, or up to 10 if they type slowly, or swipes.
 - Swipes, taps and spoken answers that come before one of the phone's own questions was read to its end. The user feels and hears a tick, and the question goes on. Only a swipe left counts, as a no.
 - Letters that are typed after picking "Enter a new one" go to the page for the new secret, or to nobody if that page can't open.
 - Letters after a page for a new secret has closed or a voxlet has crashed, until the same pause.
 - Taps and swipes right that are made while one of Voxmate's own voxlets closes. They would choose something that the user hasn't heard yet. If the user has typed something in between, they count, because they belong to what was typed. Of several swipes left, only the first one counts.
-- Swipes and taps that are made while a voxlet opens, before any letter. They would choose something that the user hasn't heard yet.
-- The letter that opens a text field, if the user swipes left while the field still opens. The field closes again.
+- Swipes and taps that are made while a voxlet opens, before any letter.
+- What was typed ahead when a field closes by itself or because it is full, or when a number pad refuses what was sent. The pad makes the sound for a mistake and says why.
 - Swipes and taps that are made during a phone call, or while the phone announces something.
 - Whatever is made while any other voxlet closes.
 - Keys pressed while the phone records, or while it shows a billboard.
 - Whatever has waited longer than above.
 
-**A key that cuts a line short comes twice**, and only then: as `interruptionInput` of `say`, and to your listener with `isInterrupt: true`. Handle it in one of the two places. The sentence can name it before the keys ahead of it have reached your listener, so go by `sequence`.
+**A key that cuts a line short** is named in `interruptionInput` of `say`, and still waits in the list. With `subscribe` it comes to your listener as well, with `isInterrupt: true`: handle it in one of the two places. Keys that were made before it come first, so go by `sequence`.
 
-`@voxmate/orc` does all of this for you, except for one thing: if you took a letter yourself with `get()` and then open a text field, pass it on with `editField(text, {typed: letter})`. In ORC a key that nobody takes waits for 1.5 seconds. In forms, text fields and menus that take letters, letters and swipes up and down wait without a limit, and each of them counts.
+**In `@voxmate/orc`** the screen on top reads.
+
+- Forms, text fields and menus that take letters (`takesText`) read strictly in order, and nothing in them gets lost.
+- Every other screen takes what it asks for with `get()` or `tapInput()`, and skips what is in front of it. There, a key that nobody takes waits for 1.5 seconds.
+- A tap or a swipe right that was made before a screen opened chooses nothing in it. If letters came before it and the screen takes none, letters and tap are struck together, and the user feels a tick.
+- `rejectUI(key)` puts a key back.
+- If you took a letter yourself with `get()` and then open a text field, pass it on with `editField(text, {typed: letter})`, or put it back first.
 
 ## Opening another voxlet
 
