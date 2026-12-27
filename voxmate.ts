@@ -116,6 +116,7 @@ export interface IVoxletExecutionResult {
     code: number;
     data?: any;
     ownInputsFrom?: number | null;
+    handedOverUpTo?: number | null;
 }
 
 export interface IResource {
