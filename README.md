@@ -110,6 +110,7 @@ A refused question throws an error with the name `AiRefusedError`. Its `message`
 **What goes to nobody**
 
 - Letters that are typed while the phone itself asks something, such as for a permission. One could be part of a password. If the question ends without an answer, the letters that follow go to nobody either, until the user pauses for 3 seconds, or up to 10 if they type slowly, or swipes.
+- Swipes, taps and spoken answers that come before one of the phone's own questions was read to its end. The user feels and hears a tick, and the question goes on. Only a swipe left counts, as a no.
 - Letters that are typed after picking "Enter a new one" go to the page for the new secret, or to nobody if that page can't open.
 - Letters after a page for a new secret has closed or a voxlet has crashed, until the same pause.
 - Taps and swipes right that are made while one of Voxmate's own voxlets closes. They would choose something that the user hasn't heard yet. Of several swipes left, only the first one counts.
