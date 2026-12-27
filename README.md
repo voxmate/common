@@ -103,7 +103,7 @@ A refused question throws an error with the name `AiRefusedError`. Its `message`
 
 - A key that comes while nobody listens waits for the next `subscribe`: letters for 10 seconds, everything else for 0.6 seconds. The time starts anew whenever you take a key, and time in which another voxlet or a phone call covers yours doesn't count. A swipe up or down waits as long as a letter that came after it. So you can stop listening on one screen and start on the next, and no letter gets lost in between.
 - A letter that is typed while your voxlet is still opening waits for it in the same way.
-- If a notice opens by itself over your voxlet, letters stay with the voxlet that the user was typing into, until they pause.
+- If a notice opens by itself over your voxlet, letters stay with the voxlet that the user was typing into, until they pause. Swipes and taps made before the notice came stay with yours too.
 - When one of Voxmate's own voxlets closes over yours, such as a text field, everything that the user typed and swiped after sending it comes to you: in the same order, after the answer of `goto`, and however long the closing took. Two exceptions are below.
 - If you open another voxlet because of a letter, pass that letter's `sequence` as `lettersAfter` to `voxmate.system.goto`. The letters after it then go to the voxlet you open. If that is one of Voxmate's own, such as a text field, swipes and taps after the first letter go along too, in the same order. Your voxlet may have seen some of all this before it was covered: ignore it.
 
