@@ -115,8 +115,6 @@ export interface IVoxletExecutionResult {
     timeTaken: number;
     code: number;
     data?: any;
-    ownInputsFrom?: number | null;
-    handedOverUpTo?: number | null;
 }
 
 export interface IResource {
@@ -1323,7 +1321,12 @@ export interface IVoxmateStatic {
 
     input: {
 
-        subscribe(fn: (ui: UserInput) => void, scope: boolean): (lastUsedInput?: number) => void;
+        subscribe(fn: (ui: UserInput) => void, scope: boolean): DeregisterFunction;
+
+        keys(): UserInput[];
+        read(sequence: number): void;
+        putBack(sequence: number): void;
+        onKey(fn: () => void): DeregisterFunction;
 
         // Notify the VM that the following gestures need to be executed in new scopes.
         // To reset, call with empty array.
@@ -1565,7 +1568,7 @@ export interface IVoxmateStatic {
 
     system: {
 
-        goto(target: string, payload?: any, version?: number, lettersAfter?: number): IVoxmatePromise<IVoxletExecutionResult>;
+        goto(target: string, payload?: any, version?: number): IVoxmatePromise<IVoxletExecutionResult>;
         prepare(target: string): IVoxmatePromise<boolean>;
 
         profile(): IVoxmatePromise<IUserProfile>;
