@@ -101,8 +101,8 @@ A refused question throws an error with the name `AiRefusedError`. Its `message`
 
 **What waits for you**
 
-- A key that comes while nobody listens waits for the next `subscribe`: letters for 10 seconds, everything else for 0.6 seconds. The time starts anew whenever you take a key, and time in which another voxlet or a phone call covers yours doesn't count. A swipe up or down waits as long as a letter that came after it. So you can stop listening on one screen and start on the next, and no letter gets lost in between.
-- A letter that is typed while your voxlet is still opening waits for it in the same way.
+- A key that comes while nobody listens waits for the next `subscribe`: letters for 10 seconds, everything else for 0.6 seconds. The time starts anew whenever you take a key, and time in which another voxlet or a phone call covers yours doesn't count. A swipe up or down waits as long as a letter that came after it, and so does every swipe or tap between two letters. So you can stop listening on one screen and start on the next, and no letter gets lost in between.
+- A letter that is typed while your voxlet is still opening waits for it in the same way. Swipes and taps that follow it wait too, but only for Voxmate's own voxlets, such as a text field.
 - If a notice opens by itself over your voxlet, letters stay with the voxlet that the user was typing into, until they pause. Swipes and taps made before the notice came stay with yours too.
 - When one of Voxmate's own voxlets closes over yours, such as a text field, everything that the user typed and swiped after sending it comes to you: in the same order, after the answer of `goto`, and however long the closing took. Two exceptions are below.
 - If you open another voxlet because of a letter, pass that letter's `sequence` as `lettersAfter` to `voxmate.system.goto`. The letters after it then go to the voxlet you open. If that is one of Voxmate's own, such as a text field, swipes and taps after the first letter go along too, in the same order. Your voxlet may have seen some of all this before it was covered: ignore it.
@@ -114,6 +114,7 @@ A refused question throws an error with the name `AiRefusedError`. Its `message`
 - Letters that are typed after picking "Enter a new one" go to the page for the new secret, or to nobody if that page can't open.
 - Letters after a page for a new secret has closed or a voxlet has crashed, until the same pause.
 - Taps and swipes right that are made while one of Voxmate's own voxlets closes. They would choose something that the user hasn't heard yet. If the user has typed something in between, they count, because they belong to what was typed. Of several swipes left, only the first one counts.
+- Swipes and taps that are made while a voxlet opens, before any letter. They would choose something that the user hasn't heard yet.
 - Whatever is made while any other voxlet closes.
 - Keys pressed while the phone records, or while it shows a billboard.
 - Whatever has waited longer than above.
