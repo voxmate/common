@@ -110,7 +110,7 @@ Don't use both at once: what `subscribe` hands you is gone from `keys()`.
 
 - If nobody in your voxlet listens, letters wait for 10 seconds, and everything else for 0.6 seconds. A swipe up or down waits as long as a letter that came after it, and so does every swipe or tap between two letters. The time starts anew whenever you take a key, and time in which another voxlet or a phone call covers yours doesn't count. With `onKey` everything waits until you use it, and a tap that came behind a letter before that is still there.
 - What is made while your voxlet still opens waits for it, from the first letter on. Swipes and taps behind the letters come only with `keys()`: they were made before the user heard anything of your voxlet, and with `subscribe` you couldn't tell.
-- Letters that are typed while a notice opens over your voxlet stay with the voxlet that the user was typing into, until they pause. Swipes and taps made before the notice came stay with yours too.
+- Letters that are typed while a notice opens over your voxlet stay with the voxlet that the user was typing into, until they pause or swipe in the notice. A swipe to the next field just before the notice opens changes nothing: what is typed for that field goes there. Swipes and taps made before the notice came stay with yours too.
 - When one of Voxmate's own voxlets closes over yours, such as a text field, everything that the user typed and swiped after sending it comes to you, in the same order and after the answer of `goto`. Two exceptions are below.
 
 **What goes to nobody**
