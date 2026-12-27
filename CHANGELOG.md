@@ -10,6 +10,7 @@ Needs Voxmate with engine 8 for everything around keys. Older phones say "Please
 - `subscribe(fn)` works as before.
 - Gone: the fourth argument `lettersAfter` of `voxmate.system.goto`, and `ownInputsFrom` in its result. The next voxlet finds the letters by itself.
 - Gone: the number that could be given to the function that `subscribe` returns. Call it without one.
+- Only the voxlet in front can open a notice with `voxmate.notifications.trigger`. A driver, which runs in the background, is refused.
 
 **Also new**
 
