@@ -1699,7 +1699,7 @@ export interface IVoxmateStatic {
 
 /* EXPORTS */
 
-export const global: any = Function('return this')();
+export const global: any = globalThis;
 export const exit: (code: number) => never = global["exit"];
 export const voxmate = global["voxmate"] as IVoxmateStatic;
 export default voxmate;
