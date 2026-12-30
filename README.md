@@ -126,7 +126,7 @@ Don't use both at once: what `subscribe` hands you is gone from `keys()`.
 - Letters that are typed while the phone itself asks something, such as for a permission. One could be part of a password. If the question ends without an answer, the letters that follow go to nobody either, until the user pauses for 3 seconds, or up to 10 if they type slowly, or swipes.
 - Swipes, taps and spoken answers that come before one of the phone's own questions was read to its end. The user feels and hears a tick, and the question goes on. Only a swipe left counts, as a no.
 - Letters that are typed after picking "Enter a new one" go to the page for the new secret, or to nobody if that page can't open.
-- Letters after a page for a new secret has closed or a voxlet has crashed, until the same pause.
+- Letters after a page for a new secret has closed, until the same pause. The same goes for letters that go on after a voxlet has crashed in the middle of a word.
 - Taps and swipes right that are made while one of Voxmate's own voxlets closes. They would choose something that the user hasn't heard yet. If the user has typed something in between, they count, because they belong to what was typed. Of several swipes left, only the first one counts.
 - Swipes and taps that are made while a voxlet opens, before any letter.
 - What was typed ahead when a field closes by itself or because it is full, or when a number pad refuses what was sent. The pad makes the sound for a mistake and says why.
