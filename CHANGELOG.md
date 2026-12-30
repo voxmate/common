@@ -19,6 +19,8 @@ Needs Voxmate with engine 8 for everything around keys. Older phones say "Please
 - New: `endedAt` in the result of `say` tells when the line ended.
 - A swipe or tap that isn't used yet when something opens by itself is struck with a tick.
 - Nothing opens over a private page any more, and a second `goto` waits until the first voxlet is closed.
+- Letters that are waiting for a voxlet stay with it if a notice opens first.
+- After a voxlet has crashed, a silent page takes every key, swipe and tap until the user has paused. The same if a voxlet can't be opened and the user has already typed something for it. The voxlet below goes on after that, so a `goto` from there ends only then.
 - Only the voxlet in front can open a notice with `voxmate.notifications.trigger`. A driver, which runs in the background, is refused.
 
 **Also new**
