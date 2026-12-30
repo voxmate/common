@@ -1,5 +1,9 @@
 # What has changed
 
+## Unreleased
+
+- After a voxlet has crashed, a silent page takes every key, swipe and tap until the user has paused. The same if a voxlet can't be opened and the user has already typed something for it. The voxlet below goes on after that, so a `goto` from there ends only then.
+
 ## 0.5.0
 
 Needs Voxmate with engine 8 for everything around keys. Older phones say "Please update Voxmate to open this app."
@@ -18,7 +22,6 @@ Needs Voxmate with engine 8 for everything around keys. Older phones say "Please
 - A notice for the voxlet in front reaches it at once, also right after its text field has closed.
 - New: `endedAt` in the result of `say` tells when the line ended.
 - A swipe or tap that isn't used yet when something opens by itself is struck with a tick.
-- After a voxlet has crashed, nothing that the user types, swipes or taps counts until they have heard why it ended, or have paused.
 - Nothing opens over a private page any more, and a second `goto` waits until the first voxlet is closed.
 - Only the voxlet in front can open a notice with `voxmate.notifications.trigger`. A driver, which runs in the background, is refused.
 

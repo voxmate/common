@@ -127,7 +127,10 @@ Don't use both at once: what `subscribe` hands you is gone from `keys()`.
 - Swipes, taps and spoken answers that come before one of the phone's own questions was read to its end. The user feels and hears a tick, and the question goes on. Only a swipe left counts, as a no.
 - Letters that are typed after picking "Enter a new one" go to the page for the new secret, or to nobody if that page can't open.
 - Letters after a page for a new secret has closed, until the same pause.
-- Every key, swipe and tap after a voxlet has crashed, until the user has heard why it ended, or hasn't typed for as long as that pause. Letters need a pause in everything, or a swipe or tap that counted, even if the user has heard why. What your voxlet hands back with `rejectObject` counts as always.
+- Every key, swipe and tap right after a voxlet has crashed. Voxmate lays a silent page over it, and each of them gives a tick. The page closes when the user has paused, for as long as above. The first swipe or tap after such a pause closes it too, and does nothing else. It is never open for more than 10 seconds after the last letter, not counting calls and what the phone says.
+- The same if a voxlet can't be opened and the user has already typed something for it.
+
+  In both cases the voxlet below goes on when the page has closed. So a `goto` from there ends only then.
 - Taps and swipes right that are made while one of Voxmate's own voxlets closes. They would choose something that the user hasn't heard yet. If the user has typed something in between, they count, because they belong to what was typed. Of several swipes left, only the first one counts.
 - Swipes and taps that are made while a voxlet opens, before any letter.
 - What was typed ahead when a field closes by itself or because it is full, or when a number pad refuses what was sent. The pad makes the sound for a mistake and says why.
